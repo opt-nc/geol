@@ -73,7 +73,14 @@ func (a *FakeAPI) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data, err := os.ReadFile(filepath.Join(FixturesDir(), filepath.FromSlash(path)+".json"))
+	// Only serve files inside the fixtures directory (no "..", no absolute paths).
+	file := filepath.FromSlash(path) + ".json"
+	if strings.Contains(path, "..") || !filepath.IsLocal(file) {
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte(`{"message":"Not found"}`))
+		return
+	}
+	data, err := os.ReadFile(filepath.Join(FixturesDir(), file))
 	if err != nil {
 		w.WriteHeader(http.StatusNotFound)
 		_, _ = w.Write([]byte(`{"message":"Not found"}`))
