@@ -1,0 +1,13 @@
+# Default (markdown) report.
+exec geol check -f stack.yaml --date 2026-11-26
+stdout '## golden'
+stdout 'Stack Debt Score'
+stdout 'Software Components'
+stdout 'PostgreSQL 18'
+
+-- stack.yaml --
+app_name: golden
+stack:
+  - name: PostgreSQL 18
+    version: "18"
+    id_eol: postgresql

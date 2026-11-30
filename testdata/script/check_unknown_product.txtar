@@ -1,0 +1,11 @@
+# Current behavior, to be changed by #609 and #7: an unknown id_eol aborts the audit.
+! exec geol check -f stack.yaml --date 2026-11-26 --json
+! stdout .
+stderr 'product with id_eol postgre not found in the API'
+
+-- stack.yaml --
+app_name: unknown-product
+stack:
+  - name: PostgreSQL
+    version: "14"
+    id_eol: postgre

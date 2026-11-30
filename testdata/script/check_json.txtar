@@ -1,0 +1,63 @@
+# JSON report of a healthy stack at a fixed date: golden output.
+# Update with: go test . -run TestScripts -update
+exec geol check -f stack.yaml --date 2026-11-26 --json -l error
+cmp stdout want.json
+! stderr .
+
+-- stack.yaml --
+app_name: golden
+stack:
+  - name: PostgreSQL 18
+    version: "18"
+    id_eol: postgresql
+  - name: Node.js 26
+    version: "26"
+    id_eol: nodejs
+    lts_strategy: latest
+  - name: Go 1.27
+    version: "1.27"
+    id_eol: go
+-- want.json --
+{
+  "title": "golden",
+  "score": [
+    {
+      "value": 87,
+      "color": "green",
+      "message": "Healthy — All software components are up to date"
+    }
+  ],
+  "software_components": [
+    {
+      "software": "Node.js 26",
+      "version": "26",
+      "eol_date": "2029-04-30",
+      "status": "OK",
+      "days": "886",
+      "is_latest": true,
+      "latest_version": "26",
+      "lts_strategy": "latest",
+      "eol_health_score": 100
+    },
+    {
+      "software": "PostgreSQL 18",
+      "version": "18",
+      "eol_date": "2030-11-14",
+      "status": "OK",
+      "days": "1449",
+      "is_latest": false,
+      "latest_version": "19",
+      "eol_health_score": 60
+    },
+    {
+      "software": "Go 1.27",
+      "version": "1.27",
+      "eol_date": "",
+      "status": "OK",
+      "days": "-",
+      "is_latest": true,
+      "latest_version": "1.27",
+      "eol_health_score": 100
+    }
+  ]
+}

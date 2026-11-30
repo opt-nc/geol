@@ -8,6 +8,8 @@
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://conventionalcommits.org)
 [![GoDoc](https://godoc.org/github.com/opt-nc/geol?status.svg)](https://pkg.go.dev/github.com/opt-nc/geol)
 [![lint-workflow](https://github.com/opt-nc/geol/actions/workflows/golangci-lint.yml/badge.svg)](https://github.com/opt-nc/geol/actions/workflows/golangci-lint.yml)
+[![Go tests](https://github.com/opt-nc/geol/actions/workflows/go-test.yml/badge.svg)](https://github.com/opt-nc/geol/actions/workflows/go-test.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fopt-nc.github.io%2Fgeol%2Fcoverage%2Fbadge.json)](https://opt-nc.github.io/geol/coverage/)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/11239/badge)](https://www.bestpractices.dev/projects/11239)
 [![📊 OSS Insights](https://img.shields.io/badge/OSS%20Insights-%F0%9F%93%8A-blue)](https://ossinsight.io/analyze/opt-nc/geol#overview)
 [![Killercoda](https://img.shields.io/badge/Killercoda-Try_it_online-blue)](https://killercoda.com/opt-labs/course/geol)
@@ -128,6 +130,25 @@ To build it youself :
 ```sh
 go build -o geol ./cmd/geol
 ```
+
+## 🧪 Tests
+
+Tests run offline, against a fake `endoflife.date` API serving frozen fixtures
+(`internal/testutil/testdata/api`), at a fixed reference date:
+
+```sh
+task test       # go test ./... -race
+task coverage   # per-package summary, coverage.html, fails if cmd/check < 60 %
+```
+
+- unit tests live next to the code (`cmd/check/*_test.go`), CLI tests (exit codes,
+  outputs) are [`testscript`](https://pkg.go.dev/github.com/rogpeppe/go-internal/testscript)
+  scripts in `testdata/script/*.txtar`
+- update the expected outputs embedded in the scripts with `go test . -run TestScripts -update`
+- refresh the API fixtures with `python3 scripts/refresh_test_fixtures.py`
+- a test reproducing an open bug uses `testutil.KnownBug`: skipped while the bug is
+  present, failing once it is fixed
+- the coverage report of `main` is published at <https://opt-nc.github.io/geol/coverage/>
 
 ## 🍿 See it in action
 

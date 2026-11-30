@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.2.1",
+  "generated_at": "2026-11-30T09:09:36+00:00",
+  "result": {
+    "name": "20",
+    "codename": null,
+    "label": "20 (LTS)",
+    "releaseDate": "2023-04-18",
+    "isLts": true,
+    "ltsFrom": "2023-10-24",
+    "isEoas": true,
+    "eoasFrom": "2024-10-22",
+    "isEol": true,
+    "eolFrom": "2026-04-30",
+    "isEoes": false,
+    "eoesFrom": null,
+    "isMaintained": true,
+    "latest": {
+      "name": "20.20.2",
+      "date": "2026-03-24",
+      "link": "https://github.com/nodejs/node/blob/main/doc/changelogs/CHANGELOG_V20.md#20.20.2"
+    },
+    "custom": null
+  }
+}

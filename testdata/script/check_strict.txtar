@@ -1,0 +1,18 @@
+# A component past EOL is reported; it only fails the run with --strict.
+exec geol check -f stack.yaml --date 2026-11-26 --json
+stdout '"status": "EOL"'
+stderr 'PostgreSQL 14 14 \(PostgreSQL 14\) is 0y 0m 14d past EOL \(EOL: 2026-11-12\)'
+
+! exec geol check -f stack.yaml --date 2026-11-26 --json --strict
+stderr 'Exiting with error due to strict mode'
+
+# Same stack before the EOL date: --strict passes.
+exec geol check -f stack.yaml --date 2026-09-01 --json --strict
+stdout '"status": "OK"'
+
+-- stack.yaml --
+app_name: strict
+stack:
+  - name: PostgreSQL 14
+    version: "14"
+    id_eol: postgresql
