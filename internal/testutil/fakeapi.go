@@ -41,7 +41,7 @@ func NewFakeAPI() *FakeAPI {
 
 // BaseURL returns the value to assign to utilities.APIUrl (with a trailing slash).
 func (a *FakeAPI) BaseURL() string {
-	return a.Server.URL + "/"
+	return a.URL + "/"
 }
 
 // FailWith makes every request to path (e.g. "products/postgresql") answer with status.
