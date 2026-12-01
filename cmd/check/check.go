@@ -32,7 +32,11 @@ func init() {
 	CheckCmd.Flags().Bool("csv", false, "Output in CSV format")
 	CheckCmd.MarkFlagsMutuallyExclusive("markdown", "json", "parquet", "csv")
 	CheckCmd.Flags().StringP("date", "d", "", "Reference date for EOL calculations (format YYYY-MM-DD, default: today)")
+	CheckCmd.Flags().Int("warn-days", defaultWarnDays, "Number of days before EOL at which a component is reported as WARN (overrides warn_days from the YAML file)")
 }
+
+// defaultWarnDays is the built-in number of days before EOL at which a component gets the WARN status.
+const defaultWarnDays = 30
 
 type stackItem struct {
 	Name                 string `yaml:"name"`
@@ -43,10 +47,28 @@ type stackItem struct {
 	ManualEol            string `yaml:"manual_eol,omitempty"`
 	LtsStrategy          string `yaml:"lts_strategy,omitempty"`   // "any" or "latest"
 	LtsGraceDays         int    `yaml:"lts_grace_days,omitempty"` // grace period (days) before failing when a newer LTS exists; only applies to lts_strategy: "latest"
+	WarnDays             *int   `yaml:"warn_days,omitempty"`      // per-component override of the "nearing EOL" threshold (days)
 }
+
+type geolDefaults struct {
+	WarnDays *int `yaml:"warn_days,omitempty"` // default "nearing EOL" threshold (days) for all components
+}
+
 type geolConfig struct {
-	AppName string      `yaml:"app_name"`
-	Stack   []stackItem `yaml:"stack"`
+	AppName  string       `yaml:"app_name"`
+	Defaults geolDefaults `yaml:"defaults,omitempty"`
+	Stack    []stackItem  `yaml:"stack"`
+}
+
+// resolveWarnDays applies the precedence: --warn-days flag > component warn_days >
+// defaults.warn_days > built-in default (30).
+func resolveWarnDays(flagValue, componentValue, defaultsValue *int) int {
+	for _, v := range []*int{flagValue, componentValue, defaultsValue} {
+		if v != nil {
+			return *v
+		}
+	}
+	return defaultWarnDays
 }
 
 type stackTableRow struct {
@@ -58,6 +80,7 @@ type stackTableRow struct {
 	IsLatest      bool   `json:"is_latest"`
 	LatestVersion string `json:"latest_version"`
 	LtsStrategy   string `json:"lts_strategy,omitempty"`
+	WarnDays      int    `json:"warn_days"`
 	// EolHealthScore is a 0-100 "technical debt" score computed by an EOL scoring function
 	// (see standardEolScore). Named eol_health_score (rather than score) so it isn't confused
 	// with the overall stack score exposed at the top level of the JSON output.
@@ -147,6 +170,16 @@ type stackScore struct {
 	Value   int    `json:"value"`
 	Color   string `json:"color"`
 	Message string `json:"message"`
+	Eol     int    `json:"eol"`
+	Warn    int    `json:"warn"`
+	Total   int    `json:"total"`
+}
+
+func plural(n int, singular, pluralForm string) string {
+	if n == 1 {
+		return singular
+	}
+	return pluralForm
 }
 
 // computeStackScore returns the average debt score across all scored components, along
@@ -156,20 +189,46 @@ func computeStackScore(rows []stackTableRow) stackScore {
 		return stackScore{Value: 100, Color: "green", Message: "Healthy — No software components to evaluate"}
 	}
 
-	total := 0
+	total, eol, warn := 0, 0, 0
 	for _, r := range rows {
 		total += r.EolHealthScore
+		switch r.Status {
+		case "EOL":
+			eol++
+		case "WARN":
+			warn++
+		}
 	}
-	avg := int(math.Round(float64(total) / float64(len(rows))))
+	n := len(rows)
+	avg := int(math.Round(float64(total) / float64(n)))
+	s := stackScore{Value: avg, Eol: eol, Warn: warn, Total: n}
 
 	switch {
+	case eol > 0:
+		rating := "Needs Attention"
+		s.Color = "orange"
+		if avg < 50 {
+			rating = "Critical"
+			s.Color = "red"
+		}
+		s.Message = fmt.Sprintf("%s — %d of %d %s past end-of-life", rating, eol, n, plural(eol, "component is", "components are"))
+	case warn > 0:
+		s.Color = "orange"
+		s.Message = fmt.Sprintf("Needs Attention — %d of %d %s end-of-life soon", warn, n, plural(warn, "component reaches", "components reach"))
+	case total == 100*n:
+		s.Color = "green"
+		s.Message = "Healthy — All software components are up to date"
 	case avg >= 80:
-		return stackScore{Value: avg, Color: "green", Message: "Healthy — All software components are up to date"}
+		s.Color = "green"
+		s.Message = "Healthy — Some software components are behind the latest version"
 	case avg >= 50:
-		return stackScore{Value: avg, Color: "orange", Message: "Needs Attention — Some software components are not up to date"}
+		s.Color = "orange"
+		s.Message = "Needs Attention — Some software components are not up to date"
 	default:
-		return stackScore{Value: avg, Color: "red", Message: "Critical — Several software components are past end-of-life or severely outdated"}
+		s.Color = "red"
+		s.Message = "Critical — Several software components are severely outdated"
 	}
+	return s
 }
 
 // renderScoreValue colorizes a per-component debt score for terminal/markdown table display.
@@ -217,7 +276,8 @@ func renderSectionHeader(title string) string {
 }
 
 // getStackTableRows returns a slice of StackTableRow for a given stack and today date
-func getStackTableRows(stack []stackItem, today time.Time) ([]stackTableRow, bool, []string) {
+// flagWarnDays (--warn-days) and defaultsWarnDays (defaults.warn_days) are nil when unset.
+func getStackTableRows(stack []stackItem, today time.Time, flagWarnDays, defaultsWarnDays *int) ([]stackTableRow, bool, []string) {
 	rows := []stackTableRow{}
 	errorOut := false
 	violations := []string{}
@@ -228,6 +288,7 @@ func getStackTableRows(stack []stackItem, today time.Time) ([]stackTableRow, boo
 			log.Info().Msgf("Found skip:true for %s %s, product will be skipped", item.Name, item.Version)
 			continue
 		}
+		warnDays := resolveWarnDays(flagWarnDays, item.WarnDays, defaultsWarnDays)
 
 		// Handle items with manual_eol set (product not in eol.date API)
 		if item.ManualEol != "" {
@@ -287,11 +348,11 @@ func getStackTableRows(stack []stackItem, today time.Time) ([]stackTableRow, boo
 					"%s %s (%s) is %dy %dm %dd past EOL (manual EOL: %s)",
 					item.Name, item.Version, item.Name, years, months, days, eolDate,
 				)
-			} else if daysInt < 30 {
+			} else if daysInt < warnDays {
 				status = "WARN"
 				log.Warn().Msgf(
-					"%s %s (%s) is nearing EOL in %dd (manual EOL: %s)",
-					item.Name, item.Version, item.Name, daysInt, eolDate,
+					"%s %s (%s) is nearing EOL in %dd (manual EOL: %s, warn_days: %d)",
+					item.Name, item.Version, item.Name, daysInt, eolDate, warnDays,
 				)
 			} else {
 				status = "OK"
@@ -304,6 +365,7 @@ func getStackTableRows(stack []stackItem, today time.Time) ([]stackTableRow, boo
 				Days:           daysStr,
 				IsLatest:       false,
 				LatestVersion:  "-",
+				WarnDays:       warnDays,
 				EolHealthScore: standardEolScore(eolDate, today, false, item.Version, "", manualIsLts, manualIsLatestLts),
 			})
 			continue
@@ -393,11 +455,11 @@ func getStackTableRows(stack []stackItem, today time.Time) ([]stackTableRow, boo
 					"%s %s (%s) is %dy %dm %dd past EOL (EOL: %s)",
 					item.Name, item.Version, item.Name, years, months, days, eolDate,
 				)
-			} else if daysInt < 30 {
+			} else if daysInt < warnDays {
 				status = "WARN"
 				log.Warn().Msgf(
-					"%s %s (%s) is nearing EOL in %dd (EOL: %s)",
-					item.Name, item.Version, item.Name, daysInt, eolDate,
+					"%s %s (%s) is nearing EOL in %dd (EOL: %s, warn_days: %d)",
+					item.Name, item.Version, item.Name, daysInt, eolDate, warnDays,
 				)
 			} else {
 				status = "OK"
@@ -415,6 +477,7 @@ func getStackTableRows(stack []stackItem, today time.Time) ([]stackTableRow, boo
 			IsLatest:       isLatest,
 			LatestVersion:  latestVersion,
 			LtsStrategy:    item.LtsStrategy,
+			WarnDays:       warnDays,
 			EolHealthScore: standardEolScore(eolDate, today, isLatest, item.Version, latestVersion, isLts, isLatestLts),
 		})
 
@@ -814,6 +877,10 @@ func checkRequiredKeys(config geolConfig) validationResult {
 		result.missing = append(result.missing, "stack")
 	}
 
+	if config.Defaults.WarnDays != nil && *config.Defaults.WarnDays < 0 {
+		result.missing = append(result.missing, fmt.Sprintf("defaults.warn_days must be >= 0, got %d", *config.Defaults.WarnDays))
+	}
+
 	// Check for duplicate names
 	namesSeen := make(map[string]int)
 	for i, item := range config.Stack {
@@ -842,6 +909,9 @@ func checkRequiredKeys(config geolConfig) validationResult {
 		if item.LtsGraceDays < 0 {
 			result.missing = append(result.missing, fmt.Sprintf("stack[%d].lts_grace_days must be >= 0, got %d", i, item.LtsGraceDays))
 		}
+		if item.WarnDays != nil && *item.WarnDays < 0 {
+			result.missing = append(result.missing, fmt.Sprintf("stack[%d].warn_days must be >= 0, got %d", i, *item.WarnDays))
+		}
 		if item.ShouldAlwaysBeLatest && item.LtsStrategy != "" {
 			result.constraint = append(result.constraint, fmt.Sprintf("stack[%d] cannot define both always-latest and lts_strategy for the same product", i))
 		}
@@ -858,6 +928,7 @@ var CheckCmd = &cobra.Command{
 Try using 'geol check init' to generate a sample stack YAML file. See https://opt-nc.github.io/geol/docs/tutorial-basics/check-command for more`,
 	Example: `geol check
 geol check --file stack.yaml
+geol check --warn-days 90
 geol check --json
 geol check --csv > check.csv
 geol check --parquet > check.parquet`,
@@ -929,16 +1000,26 @@ geol check --parquet > check.parquet`,
 			today = parsed
 			log.Info().Msgf("Using reference date: %s", dateStr)
 		}
-		rows, errorOut, violations := getStackTableRows(config.Stack, today)
+		var flagWarnDays *int
+		if cmd.Flags().Changed("warn-days") {
+			v, _ := cmd.Flags().GetInt("warn-days")
+			if v < 0 {
+				log.Fatal().Msgf("Invalid --warn-days value: %d (must be >= 0)", v)
+			}
+			flagWarnDays = &v
+		}
+		rows, errorOut, violations := getStackTableRows(config.Stack, today, flagWarnDays, config.Defaults.WarnDays)
 		score := computeStackScore(rows)
 
 		if jsonOutput || parquetOutput || csvOutput {
 			output := struct {
 				Title              string          `json:"title"`
+				WarnDays           int             `json:"warn_days"`
 				Score              []stackScore    `json:"score"`
 				SoftwareComponents []stackTableRow `json:"software_components"`
 			}{
 				Title:              config.AppName,
+				WarnDays:           resolveWarnDays(flagWarnDays, nil, config.Defaults.WarnDays),
 				Score:              []stackScore{score},
 				SoftwareComponents: rows,
 			}
