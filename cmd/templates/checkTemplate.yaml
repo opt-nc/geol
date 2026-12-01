@@ -3,9 +3,13 @@ geolVersion: "2"
 app_name: MySuperApp
 app_id: mysuperapp
 
+# Optional: values applied to every component
+#defaults:
+#  warn_days: 90 # days before EOL at which a component is reported as WARN (default: 30)
+
 stack:
   - name: ubuntu
-    version: "25.10"
+    version: "26.04"
     id_eol: ubuntu
 
   - name: java temurin
@@ -15,19 +19,20 @@ stack:
     #lts_grace_days: 30 only if the lts_strategy is set to latest, this field is ignored if the lts_strategy is set to any
 
   - name: quarkus
-    version: "3.12"
+    version: "3.17"
     id_eol: quarkus-framework
 
   - name: postgresql
-    version: "14"
+    version: "17"
     id_eol: psql
+    #warn_days: 180 # per-component override of the WARN threshold (overridden by --warn-days)
 
   - name: opensearch
     version: "2"
     id_eol: opensearch
 
   - name: maven
-    version: "3.6"
+    version: "3.8"
     id_eol: apache-maven
 
   # Example: Using the skip field for products you want to ignore completely
