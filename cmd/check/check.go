@@ -147,6 +147,16 @@ type stackScore struct {
 	Value   int    `json:"value"`
 	Color   string `json:"color"`
 	Message string `json:"message"`
+	Eol     int    `json:"eol"`
+	Warn    int    `json:"warn"`
+	Total   int    `json:"total"`
+}
+
+func plural(n int, singular, pluralForm string) string {
+	if n == 1 {
+		return singular
+	}
+	return pluralForm
 }
 
 // computeStackScore returns the average debt score across all scored components, along
@@ -156,20 +166,46 @@ func computeStackScore(rows []stackTableRow) stackScore {
 		return stackScore{Value: 100, Color: "green", Message: "Healthy — No software components to evaluate"}
 	}
 
-	total := 0
+	total, eol, warn := 0, 0, 0
 	for _, r := range rows {
 		total += r.EolHealthScore
+		switch r.Status {
+		case "EOL":
+			eol++
+		case "WARN":
+			warn++
+		}
 	}
-	avg := int(math.Round(float64(total) / float64(len(rows))))
+	n := len(rows)
+	avg := int(math.Round(float64(total) / float64(n)))
+	s := stackScore{Value: avg, Eol: eol, Warn: warn, Total: n}
 
 	switch {
+	case eol > 0:
+		rating := "Needs Attention"
+		s.Color = "orange"
+		if avg < 50 {
+			rating = "Critical"
+			s.Color = "red"
+		}
+		s.Message = fmt.Sprintf("%s — %d of %d %s past end-of-life", rating, eol, n, plural(eol, "component is", "components are"))
+	case warn > 0:
+		s.Color = "orange"
+		s.Message = fmt.Sprintf("Needs Attention — %d of %d %s end-of-life soon", warn, n, plural(warn, "component reaches", "components reach"))
+	case total == 100*n:
+		s.Color = "green"
+		s.Message = "Healthy — All software components are up to date"
 	case avg >= 80:
-		return stackScore{Value: avg, Color: "green", Message: "Healthy — All software components are up to date"}
+		s.Color = "green"
+		s.Message = "Healthy — Some software components are behind the latest version"
 	case avg >= 50:
-		return stackScore{Value: avg, Color: "orange", Message: "Needs Attention — Some software components are not up to date"}
+		s.Color = "orange"
+		s.Message = "Needs Attention — Some software components are not up to date"
 	default:
-		return stackScore{Value: avg, Color: "red", Message: "Critical — Several software components are past end-of-life or severely outdated"}
+		s.Color = "red"
+		s.Message = "Critical — Several software components are severely outdated"
 	}
+	return s
 }
 
 // renderScoreValue colorizes a per-component debt score for terminal/markdown table display.
