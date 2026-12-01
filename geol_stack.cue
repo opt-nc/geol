@@ -11,6 +11,14 @@ app_name?: string
 // app_id: an optional identifier for the application
 app_id?: string
 
+// defaults: optional values applied to every component of the stack.
+defaults?: {
+    // warn_days: number of days before EOL at which a component is reported as WARN
+    // (nearing EOL). Optional, built-in default is 30.
+    // Precedence: --warn-days flag > component warn_days > defaults.warn_days > 30.
+    warn_days?: int & >=0
+}
+
 stack: [...{
     // name: the name of the product as you want
     // it to appear in the report. For example,
@@ -57,4 +65,9 @@ stack: [...{
     // instead of a check failure, giving teams time to migrate.
     // Example: lts_grace_days: 30 means you have 30 days to upgrade after a new LTS drops.
     lts_grace_days?: int & >=0
+
+    // warn_days: optional per-component override of the number of days before EOL
+    // at which this component is reported as WARN (nearing EOL).
+    // Overrides defaults.warn_days, but is itself overridden by the --warn-days flag.
+    warn_days?: int & >=0
 }]
