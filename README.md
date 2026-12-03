@@ -87,6 +87,12 @@ brew update && brew upgrade --cask geol
 geol version
 ```
 
+3. Audit a stack in one command, without any YAML file:
+
+```sh
+geol check postgresql@14 nodejs@22 debian@13 --date 2026-11-26 --json
+```
+
 ## Autocompletion
 
 If the autocompletion is not working yet, you need to update your fpath.

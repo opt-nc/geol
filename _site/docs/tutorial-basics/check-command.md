@@ -66,6 +66,22 @@ geol check
 
 **geol** displays the support status, warnings, and end-of-life information for each product.
 
+## ⚡ Check a Stack Without a File
+
+For quick checks (terminal, CI one-liners, agents), pass components as `<id_eol>@<version>` arguments:
+
+```bash
+geol check postgresql@14 nodejs@22 debian@13
+geol check postgres@14 node@22 --app-name shop   # aliases work, --app-name sets the report title
+geol check postgresql@14 nodejs@22 --json        # same outputs and flags as with a file
+```
+
+Arguments and `--file` are mutually exclusive, and no `.geol.yaml` is read. Per-component options (`lts_strategy`, `always-latest`, `skip`, `manual_eol`) require the YAML file. To write the equivalent file:
+
+```bash
+geol check init postgresql@14 nodejs@22
+```
+
 ## 🚨 Use Strict Mode
 
 Enable strict mode to return a non-zero exit code when at least one product has reached its end-of-life date.
