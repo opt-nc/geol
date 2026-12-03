@@ -25,6 +25,7 @@ import (
 func init() {
 	CheckCmd.AddCommand(InitCmd)
 	CheckCmd.Flags().StringP("file", "f", ".geol.yaml", "File to check (default .geol.yaml)")
+	CheckCmd.Flags().String("app-name", defaultAppName, "Report title when components are given as arguments")
 	CheckCmd.Flags().BoolP("strict", "s", false, "Exit with error if any product is EOL")
 	CheckCmd.Flags().Bool("markdown", false, "Output in Markdown format (default)")
 	CheckCmd.Flags().Bool("json", false, "Output in JSON format")
@@ -58,6 +59,23 @@ type geolConfig struct {
 	AppName  string       `yaml:"app_name"`
 	Defaults geolDefaults `yaml:"defaults,omitempty"`
 	Stack    []stackItem  `yaml:"stack"`
+}
+
+// parseStackArgs converts <id_eol>@<version> arguments into stack items.
+func parseStackArgs(args []string) ([]stackItem, error) {
+	items := make([]stackItem, 0, len(args))
+	for _, arg := range args {
+		idx := strings.LastIndex(arg, "@")
+		id, version := "", ""
+		if idx >= 0 {
+			id, version = strings.TrimSpace(arg[:idx]), strings.TrimSpace(arg[idx+1:])
+		}
+		if id == "" || version == "" {
+			return nil, fmt.Errorf("invalid component %q: expected <id_eol>@<version>, e.g. geol check postgresql@14 nodejs@22", arg)
+		}
+		items = append(items, stackItem{Name: id + " " + version, IdEol: id, Version: version})
+	}
+	return items, nil
 }
 
 // resolveWarnDays applies the precedence: --warn-days flag > component warn_days >
@@ -923,10 +941,23 @@ func checkRequiredKeys(config geolConfig) validationResult {
 var CheckCmd = &cobra.Command{
 	Use:     "check",
 	Aliases: []string{"chk"},
-	Short:   "Analyzes a stack from a YAML file, checks each component’s EOL status.",
+	Short:   "Analyzes a stack from a YAML file or <id_eol>@<version> arguments, checks each component’s EOL status.",
+	Args: func(cmd *cobra.Command, args []string) error {
+		if len(args) == 0 {
+			return nil
+		}
+		if cmd.Flags().Changed("file") {
+			return fmt.Errorf("components arguments and --file are mutually exclusive")
+		}
+		_, err := parseStackArgs(args)
+		return err
+	},
 	Long: `The 'check' command analyzes each software component listed in your stack YAML file (default: .geol.yaml), retrieves End-of-Life (EOL) information, and displays the EOL status report. Great to identify outdated software in a given stack.
+Components can also be passed directly as <id_eol>@<version> arguments, without any YAML file (per-component options such as lts_strategy stay in the YAML file).
 Try using 'geol check init' to generate a sample stack YAML file. See https://opt-nc.github.io/geol/docs/tutorial-basics/check-command for more`,
 	Example: `geol check
+geol check postgresql@14 nodejs@22 debian@13 --date 2026-11-26 --json
+geol check postgres@14 node@22 --app-name shop
 geol check --file stack.yaml
 geol check --warn-days 90
 geol check --json
@@ -938,25 +969,36 @@ geol check --parquet > check.parquet`,
 		jsonOutput, _ := cmd.Flags().GetBool("json")
 		parquetOutput, _ := cmd.Flags().GetBool("parquet")
 		csvOutput, _ := cmd.Flags().GetBool("csv")
-		_, err := os.Stat(file)
-		if err != nil {
-			log.Fatal().Msg("Error: the file does not exist: " + file)
-		}
-
-		// Read the YAML file
-		data, err := os.ReadFile(file)
-		if err != nil {
-			log.Fatal().Msg("Error reading file: " + err.Error())
-		}
-
 		var config geolConfig
-		if err := yaml.Unmarshal(data, &config); err != nil {
-			log.Fatal().Msg("YAML format error: " + err.Error())
-		}
+		if len(args) > 0 {
+			items, err := parseStackArgs(args)
+			if err != nil {
+				log.Fatal().Msg(err.Error())
+			}
+			config.Stack = items
+			config.AppName, _ = cmd.Flags().GetString("app-name")
+			if strings.TrimSpace(config.AppName) == "" {
+				config.AppName = defaultAppName
+			}
+		} else {
+			_, err := os.Stat(file)
+			if err != nil {
+				log.Fatal().Msg("Error: the file does not exist: " + file)
+			}
 
-		if strings.TrimSpace(config.AppName) == "" {
-			config.AppName = defaultAppName
-			log.Warn().Msgf("app_name is not set in %s, using default name %q. Set the app_name key in your YAML file to define it", file, defaultAppName)
+			data, err := os.ReadFile(file)
+			if err != nil {
+				log.Fatal().Msg("Error reading file: " + err.Error())
+			}
+
+			if err := yaml.Unmarshal(data, &config); err != nil {
+				log.Fatal().Msg("YAML format error: " + err.Error())
+			}
+
+			if strings.TrimSpace(config.AppName) == "" {
+				config.AppName = defaultAppName
+				log.Warn().Msgf("app_name is not set in %s, using default name %q. Set the app_name key in your YAML file to define it", file, defaultAppName)
+			}
 		}
 
 		validation := checkRequiredKeys(config)

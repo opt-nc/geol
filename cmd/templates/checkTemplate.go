@@ -12,6 +12,18 @@ import (
 var GeolTemplate string
 
 func GenerateCheckTemplate(outputPath string, force bool, appName string, appID string) {
+	content := GeolTemplate
+	if appName != "" {
+		content = strings.ReplaceAll(content, "MySuperApp", appName)
+	}
+	if appID != "" {
+		content = strings.ReplaceAll(content, "mysuperapp", appID)
+	}
+	WriteCheckFile(outputPath, force, content)
+}
+
+// WriteCheckFile writes content to outputPath, refusing to overwrite unless force is set.
+func WriteCheckFile(outputPath string, force bool, content string) {
 	if outputPath == "" {
 		outputPath = "stack.yaml"
 	}
@@ -25,13 +37,6 @@ func GenerateCheckTemplate(outputPath string, force bool, appName string, appID 
 	}
 
 	log.Info().Msgf("Generating template file at %s", outputPath)
-	content := GeolTemplate
-	if appName != "" {
-		content = strings.ReplaceAll(content, "MySuperApp", appName)
-	}
-	if appID != "" {
-		content = strings.ReplaceAll(content, "mysuperapp", appID)
-	}
 	if err := os.WriteFile(outputPath, []byte(content), 0o644); err != nil {
 		log.Error().Msgf("failed to write template file: %v", err)
 		os.Exit(1)
