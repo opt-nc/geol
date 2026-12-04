@@ -25,7 +25,8 @@ var tagCmd = &cobra.Command{
 	Short:   "Display all products associated with a tag.",
 	Long:    `Show all products associated with a given tag. The tag must exist in the cache. Results are displayed in a tree structure.`,
 	Example: `geol tag os
-geol tag canonical`,
+geol tag canonical
+geol tag os --json`,
 	Run: func(cmd *cobra.Command, args []string) {
 		if len(args) == 0 {
 			log.Fatal().Msg("Please specify a tag")
@@ -79,6 +80,16 @@ geol tag canonical`,
 			log.Fatal().Err(err).Msgf("Error decoding JSON for tag '%s'", tag)
 		}
 
+		if jsonFlag, _ := cmd.Flags().GetBool("json"); jsonFlag {
+			if apiResp.Result == nil {
+				log.Fatal().Msg("Unexpected empty response from the API")
+			}
+			if err := utilities.PrintJSON(apiResp.Result); err != nil {
+				log.Fatal().Err(err).Msg("Error encoding JSON")
+			}
+			return
+		}
+
 		treeRoot := tree.Root(".")
 		tagNode := tree.New().Root(boldStyle.Render(tag))
 		for _, prod := range apiResp.Result {
@@ -97,5 +108,6 @@ geol tag canonical`,
 }
 
 func init() {
+	tagCmd.Flags().Bool("json", false, "Output results in JSON format")
 	rootCmd.AddCommand(tagCmd)
 }

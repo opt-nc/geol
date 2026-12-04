@@ -16,16 +16,18 @@ import (
 )
 
 func init() {
+	describeCmd.Flags().Bool("json", false, "Output results in JSON format")
 }
 
 // describeCmd represents the describe command
 var describeCmd = &cobra.Command{
 	Use:     "describe [product]",
 	Aliases: []string{"d"},
-	Example: `geol product describe nodejs`,
-	Short:   "Display the product summary",
-	Long:    `Display the description for a single given product. Useful for quickly viewing product summary.`,
-	Args:    cobra.MaximumNArgs(1),
+	Example: `geol product describe nodejs
+geol product describe nodejs --json`,
+	Short: "Display the product summary",
+	Long:  `Display the description for a single given product. Useful for quickly viewing product summary.`,
+	Args:  cobra.MaximumNArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
 		if len(args) != 1 {
 			log.Error().Msg("Please specify exactly one product.")
@@ -103,6 +105,28 @@ var describeCmd = &cobra.Command{
 		if err != nil {
 			log.Error().Err(err).Msg("Error building product description")
 			os.Exit(1)
+		}
+
+		if jsonFlag, _ := cmd.Flags().GetBool("json"); jsonFlag {
+			aliases := apiResp.Result.Aliases
+			if aliases == nil {
+				aliases = []string{}
+			}
+			identifiers := apiResp.Result.Identifiers
+			if identifiers == nil {
+				identifiers = []DescribeIdentifier{}
+			}
+			if err := utilities.PrintJSON(struct {
+				Name           string               `json:"name"`
+				Aliases        []string             `json:"aliases"`
+				VersionCommand string               `json:"versionCommand"`
+				Identifiers    []DescribeIdentifier `json:"identifiers"`
+				Description    string               `json:"description"`
+			}{mainName, aliases, apiResp.Result.VersionCommand, identifiers, desc}); err != nil {
+				log.Error().Err(err).Msg("Error encoding JSON")
+				os.Exit(1)
+			}
+			return
 		}
 
 		// Print a product title as in extended: # ProductName, with color and background
