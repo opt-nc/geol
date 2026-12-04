@@ -16,6 +16,7 @@ import (
 var boldStyle = lipgloss.NewStyle().Bold(true)
 
 func init() {
+	ProductsCmd.Flags().Bool("json", false, "Output products and their aliases as JSON")
 	ProductsCmd.Flags().BoolP("tree", "t", false, "List all products including aliases in a tree structure.")
 }
 
@@ -26,6 +27,7 @@ var ProductsCmd = &cobra.Command{
 	Short:   "List all cached product names.",
 	Long:    `Displays the list of all product names currently available on https://endoflife.date.`,
 	Example: `geol list products
+geol list products --json
 geol list products --tree
 geol l p -t`,
 	Run: func(cmd *cobra.Command, args []string) {
@@ -50,6 +52,27 @@ geol l p -t`,
 			names = append(names, name)
 		}
 		sort.Strings(names)
+
+		if jsonFlag, _ := cmd.Flags().GetBool("json"); jsonFlag {
+			type productEntry struct {
+				Name    string   `json:"name"`
+				Aliases []string `json:"aliases"`
+			}
+			entries := make([]productEntry, 0, len(names))
+			for _, name := range names {
+				aliases := []string{}
+				if a := products.Products[name]; len(a) > 1 {
+					aliases = append(aliases, a[1:]...) // same alias selection as --tree
+					sort.Strings(aliases)
+				}
+				entries = append(entries, productEntry{name, aliases})
+			}
+			if err := utilities.PrintJSON(entries); err != nil {
+				log.Error().Err(err).Msg("Error encoding JSON")
+				os.Exit(1)
+			}
+			return
+		}
 
 		if treeFlag {
 			// Print the list of products with aliases in a tree structure using lipgloss

@@ -20,7 +20,8 @@ var categoryCmd = &cobra.Command{
 	Short:   "Display all products associated with a category.",
 	Long:    `Show all products associated with a given category. The category must exist in the cache. Results are displayed in a tree structure.`,
 	Example: `geol category os
-geol category cloud`,
+geol category cloud
+geol category os --json`,
 	Run: func(cmd *cobra.Command, args []string) {
 		if len(args) == 0 {
 			log.Fatal().Msg("Please specify a category")
@@ -74,6 +75,16 @@ geol category cloud`,
 			log.Fatal().Err(err).Msgf("Error decoding JSON for category '%s'", category)
 		}
 
+		if jsonFlag, _ := cmd.Flags().GetBool("json"); jsonFlag {
+			if apiResp.Result == nil {
+				log.Fatal().Msg("Unexpected empty response from the API")
+			}
+			if err := utilities.PrintJSON(apiResp.Result); err != nil {
+				log.Fatal().Err(err).Msg("Error encoding JSON")
+			}
+			return
+		}
+
 		treeRoot := tree.Root(".")
 		categoryNode := tree.New().Root(boldStyle.Render(category))
 		for _, prod := range apiResp.Result {
@@ -92,5 +103,6 @@ geol category cloud`,
 }
 
 func init() {
+	categoryCmd.Flags().Bool("json", false, "Output results in JSON format")
 	rootCmd.AddCommand(categoryCmd)
 }
