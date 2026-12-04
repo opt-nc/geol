@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.2.1",
+  "generated_at": "2026-11-30T09:09:36+00:00",
+  "result": {
+    "name": "1.25",
+    "codename": null,
+    "label": "1.25",
+    "releaseDate": "2025-08-12",
+    "isLts": false,
+    "ltsFrom": null,
+    "isEol": true,
+    "eolFrom": "2026-08-19",
+    "isMaintained": false,
+    "latest": {
+      "name": "1.25.14",
+      "date": "2026-08-19",
+      "link": "https://go.dev/doc/devel/release#go1.25.minor"
+    },
+    "custom": null
+  }
+}

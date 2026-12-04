@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.2.1",
+  "generated_at": "2026-11-30T09:09:36+00:00",
+  "result": {
+    "name": "10",
+    "codename": null,
+    "label": "10 (LTS)",
+    "releaseDate": "2025-11-11",
+    "isLts": true,
+    "ltsFrom": null,
+    "isEol": false,
+    "eolFrom": "2028-11-14",
+    "isMaintained": true,
+    "latest": {
+      "name": "10.0.15",
+      "date": "2026-11-10",
+      "link": "https://github.com/dotnet/core/blob/main/release-notes/10.0/10.0.15/10.0.15.md"
+    },
+    "custom": null
+  }
+}

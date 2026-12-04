@@ -1,0 +1,51 @@
+name: Go tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: go test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: 'go.mod'
+
+      # Offline: tests run against a fake endoflife.date API (internal/testutil).
+      - name: Run tests
+        shell: bash
+        run: |
+          coverpkg="$(go list ./... | grep -v /internal/ | paste -sd, -)"
+          go test ./... -race -count=1 -coverpkg="$coverpkg" -coverprofile=coverage.out
+
+      - name: Coverage report
+        shell: bash
+        run: |
+          python3 scripts/coverage_report.py coverage.out \
+            --merged coverage.merged.out --badge coverage-badge.json \
+            --min cmd/check=60 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: HTML coverage report
+        if: ${{ !cancelled() && hashFiles('coverage.merged.out') != '' }}
+        run: go tool cover -html=coverage.merged.out -o coverage.html
+
+      - name: Upload coverage report
+        if: ${{ !cancelled() && hashFiles('coverage.html') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: coverage
+          path: |
+            coverage.html
+            coverage.merged.out
+            coverage-badge.json

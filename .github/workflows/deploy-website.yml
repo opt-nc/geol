@@ -29,6 +29,23 @@ jobs:
         run: npm run build
         working-directory: _site
 
+      # Publishes https://opt-nc.github.io/geol/coverage/ (HTML report) and the README
+      # coverage badge (coverage/badge.json, a shields.io endpoint). Never blocks the site.
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: 'go.mod'
+      - name: Coverage report
+        continue-on-error: true
+        shell: bash
+        run: |
+          coverpkg="$(go list ./... | grep -v /internal/ | paste -sd, -)"
+          go test ./... -count=1 -coverpkg="$coverpkg" -coverprofile=coverage.out
+          mkdir -p _site/build/coverage
+          python3 scripts/coverage_report.py coverage.out \
+            --merged coverage.merged.out --badge _site/build/coverage/badge.json
+          go tool cover -html=coverage.merged.out -o _site/build/coverage/index.html
+
       - name: Upload Build Artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:

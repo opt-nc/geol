@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.2.1",
+  "generated_at": "2026-11-30T09:09:36+00:00",
+  "result": {
+    "name": "9",
+    "codename": null,
+    "label": "9",
+    "releaseDate": "2024-11-12",
+    "isLts": false,
+    "ltsFrom": null,
+    "isEol": true,
+    "eolFrom": "2026-11-10",
+    "isMaintained": false,
+    "latest": {
+      "name": "9.0.23",
+      "date": "2026-11-10",
+      "link": "https://github.com/dotnet/core/blob/main/release-notes/9.0/9.0.23/9.0.23.md"
+    },
+    "custom": null
+  }
+}

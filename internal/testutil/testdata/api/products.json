@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.2.1",
+  "generated_at": "2026-11-30T09:09:36+00:00",
+  "total": 8,
+  "result": [
+    {
+      "name": "debian",
+      "aliases": [],
+      "label": "Debian",
+      "category": "os",
+      "tags": [
+        "linux-distribution",
+        "os"
+      ],
+      "uri": "https://endoflife.date/api/v1/products/debian"
+    },
+    {
+      "name": "dotnet",
+      "aliases": [
+        "dotnetcore"
+      ],
+      "label": "Microsoft .NET",
+      "category": "framework",
+      "tags": [
+        "framework",
+        "microsoft"
+      ],
+      "uri": "https://endoflife.date/api/v1/products/dotnet"
+    },
+    {
+      "name": "go",
+      "aliases": [
+        "golang"
+      ],
+      "label": "Go",
+      "category": "lang",
+      "tags": [
+        "google",
+        "lang"
+      ],
+      "uri": "https://endoflife.date/api/v1/products/go"
+    },
+    {
+      "name": "kubernetes",
+      "aliases": [
+        "k8s"
+      ],
+      "label": "Kubernetes",
+      "category": "server-app",
+      "tags": [
+        "linux-foundation",
+        "server-app"
+      ],
+      "uri": "https://endoflife.date/api/v1/products/kubernetes"
+    },
+    {
+      "name": "nodejs",
+      "aliases": [
+        "node"
+      ],
+      "label": "Node.js",
+      "category": "framework",
+      "tags": [
+        "framework",
+        "herodevs",
+        "javascript-runtime",
+        "linux-foundation"
+      ],
+      "uri": "https://endoflife.date/api/v1/products/nodejs"
+    },
+    {
+      "name": "postgresql",
+      "aliases": [
+        "postgres",
+        "pg",
+        "psql",
+        "pgsql"
+      ],
+      "label": "PostgreSQL",
+      "category": "database",
+      "tags": [
+        "database"
+      ],
+      "uri": "https://endoflife.date/api/v1/products/postgresql"
+    },
+    {
+      "name": "ruby",
+      "aliases": [],
+      "label": "Ruby",
+      "category": "lang",
+      "tags": [
+        "lang"
+      ],
+      "uri": "https://endoflife.date/api/v1/products/ruby"
+    },
+    {
+      "name": "ubuntu",
+      "aliases": [
+        "ubuntu-linux"
+      ],
+      "label": "Ubuntu",
+      "category": "os",
+      "tags": [
+        "linux-distribution",
+        "os"
+      ],
+      "uri": "https://endoflife.date/api/v1/products/ubuntu"
+    }
+  ]
+}

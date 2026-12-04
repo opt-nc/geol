@@ -1,0 +1,48 @@
+# File-level errors are fatal.
+! exec geol check -f missing.yaml
+stderr 'the file does not exist: missing.yaml'
+
+! exec geol check -f invalid.yaml
+stderr 'YAML format error'
+
+! exec geol check -f root-list.yaml
+stderr 'YAML format error'
+
+! exec geol check -f incomplete.yaml
+stderr 'Missing or empty key: stack\[0\].id_eol'
+stderr 'Missing or empty key: stack\[1\].version'
+stderr 'duplicate name ''PostgreSQL'' at positions 0 and 1'
+stderr 'Validation failed'
+
+! exec geol check -f valid.yaml --date 26/11/2026
+stderr 'Invalid --date format'
+
+# Without app_name, the report is titled "Application" (2.22.0).
+exec geol check -f no-app-name.yaml --date 2026-11-26 --json
+stdout '"title": "Application"'
+stderr 'app_name is not set'
+
+-- invalid.yaml --
+stack: [
+-- root-list.yaml --
+- name: PostgreSQL
+  version: "18"
+  id_eol: postgresql
+-- incomplete.yaml --
+app_name: incomplete
+stack:
+  - name: PostgreSQL
+    version: "18"
+  - name: PostgreSQL
+    id_eol: postgresql
+-- valid.yaml --
+app_name: valid
+stack:
+  - name: PostgreSQL
+    version: "18"
+    id_eol: postgresql
+-- no-app-name.yaml --
+stack:
+  - name: PostgreSQL
+    version: "18"
+    id_eol: postgresql
