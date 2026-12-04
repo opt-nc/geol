@@ -18,6 +18,7 @@ import (
 func init() {
 	ProductCmd.AddCommand(extendedCmd)
 	ProductCmd.AddCommand(describeCmd)
+	ProductCmd.Flags().Bool("json", false, "Output results in JSON format")
 }
 
 // ProductCmd represents the product command
@@ -28,7 +29,8 @@ var ProductCmd = &cobra.Command{
 	Long:    "Show the latest version, release date, and end-of-life information for one or more products. Use the `extended` subcommand for more detailed output.",
 	Example: `geol product linux ubuntu
 geol product extended golang k8s
-geol product describe nodejs`,
+geol product describe nodejs
+geol product mysql --json`,
 	Run: func(cmd *cobra.Command, args []string) {
 		if len(args) == 0 {
 			log.Fatal().Msg("Please specify at least one product")
@@ -46,7 +48,9 @@ geol product describe nodejs`,
 			log.Fatal().Err(err).Msg("Error retrieving products from cache")
 		}
 
+		jsonFlag, _ := cmd.Flags().GetBool("json")
 		var results []productResult
+		var jsonResults []ProductReleases
 
 		for _, prod := range args {
 			found := false
@@ -70,6 +74,18 @@ geol product describe nodejs`,
 			if !found {
 				log.Error().Msgf("Product %s not found in the API.", prod)
 				continue // product not found in cache
+			}
+
+			if jsonFlag {
+				prodData, err := FetchProductData(prod)
+				if err != nil {
+					log.Fatal().Err(err).Msg("Error fetching product data")
+				}
+				if len(prodData.Releases) > 1 {
+					prodData.Releases = prodData.Releases[:1] // latest cycle only, as in the table
+				}
+				jsonResults = append(jsonResults, prodData)
+				continue
 			}
 
 			// API request for this product
@@ -119,6 +135,16 @@ geol product describe nodejs`,
 				ReleaseDate: relDate,
 				EolFrom:     relEol,
 			})
+		}
+
+		if jsonFlag {
+			if len(jsonResults) == 0 {
+				log.Fatal().Msg("None of the products were found in the API")
+			}
+			if err := utilities.PrintJSON(jsonResults); err != nil {
+				log.Fatal().Err(err).Msg("Error encoding JSON")
+			}
+			return
 		}
 
 		// Display markdown table with glamour
