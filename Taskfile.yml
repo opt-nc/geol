@@ -14,6 +14,22 @@ tasks:
     desc: Run the app
     cmds:
       - GOFLAGS=-mod=mod go run main.go
+
+  test:
+    desc: Run the unit and CLI tests (offline, against a fake endoflife.date API)
+    cmds:
+      - go test ./... -race -count=1
+
+  coverage:
+    desc: Run the tests with coverage, print a per-package summary and write coverage.html
+    vars:
+      COVERPKG:
+        sh: go list ./... | grep -v /internal/ | paste -sd, -
+    cmds:
+      - go test ./... -race -count=1 -coverpkg={{.COVERPKG}} -coverprofile=coverage.out
+      - python3 scripts/coverage_report.py coverage.out --merged coverage.merged.out --min cmd/check=60
+      - go tool cover -html=coverage.merged.out -o coverage.html
+
   clean:
     desc: Remove all the build files
     cmds:

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.2.1",
+  "generated_at": "2026-11-30T09:09:36+00:00",
+  "result": {
+    "name": "8",
+    "codename": null,
+    "label": "8 (LTS)",
+    "releaseDate": "2023-11-14",
+    "isLts": true,
+    "ltsFrom": null,
+    "isEol": true,
+    "eolFrom": "2026-11-10",
+    "isMaintained": false,
+    "latest": {
+      "name": "8.0.34",
+      "date": "2026-11-10",
+      "link": "https://github.com/dotnet/core/blob/main/release-notes/8.0/8.0.34/8.0.34.md"
+    },
+    "custom": null
+  }
+}

@@ -1,0 +1,20 @@
+# Current behavior, to be changed by #609: one unknown version aborts the whole audit,
+# without any report for the valid components.
+! exec geol check -f stack.yaml --date 2026-11-26 --json
+! stdout .
+stderr 'Did you mean "9"\?'
+stderr '.NET 9 9.0: product dotnet version 9.0 not found \(status 404\)'
+
+# With -l error (what agents and CI use), the suggestion is hidden (#609).
+! exec geol check -f stack.yaml --date 2026-11-26 --json -l error
+! stderr 'Did you mean'
+
+-- stack.yaml --
+app_name: unknown-version
+stack:
+  - name: PostgreSQL 14
+    version: "14"
+    id_eol: postgresql
+  - name: .NET 9
+    version: "9.0"
+    id_eol: dotnet

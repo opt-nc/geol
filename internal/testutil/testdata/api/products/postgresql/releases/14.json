@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.2.1",
+  "generated_at": "2026-11-30T09:09:36+00:00",
+  "result": {
+    "name": "14",
+    "codename": null,
+    "label": "14",
+    "releaseDate": "2021-09-30",
+    "isLts": false,
+    "ltsFrom": null,
+    "isEol": true,
+    "eolFrom": "2026-11-12",
+    "isMaintained": false,
+    "latest": {
+      "name": "14.25",
+      "date": "2026-11-09",
+      "link": "https://www.postgresql.org/docs/release/14.25/"
+    },
+    "custom": null
+  }
+}

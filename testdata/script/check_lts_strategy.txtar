@@ -1,0 +1,34 @@
+# lts_strategy 'latest' on an older LTS is a violation, failing with --strict.
+exec geol check -f latest.yaml --date 2026-11-26 --json
+stderr 'Node.js 22 22 is not the latest LTS version \(lts_strategy: latest, latest LTS: 26\)'
+! exec geol check -f latest.yaml --date 2026-11-26 --json --strict
+
+# Current behavior, to be changed by #609: 'any' on a non-LTS version aborts the audit.
+! exec geol check -f any.yaml --date 2026-11-26 --json
+stderr 'lts_strategy ''any'' requires an active LTS version, but 20 is not LTS \(active LTS: 26, 24, 22\)'
+
+# Current behavior, to be changed by #609: a product without LTS aborts the audit.
+! exec geol check -f no-lts.yaml --date 2026-11-26 --json
+stderr 'lts_strategy is set to ''any'' but no active LTS versions are available'
+
+-- latest.yaml --
+app_name: lts
+stack:
+  - name: Node.js 22
+    version: "22"
+    id_eol: nodejs
+    lts_strategy: latest
+-- any.yaml --
+app_name: lts
+stack:
+  - name: Node.js 20
+    version: "20"
+    id_eol: nodejs
+    lts_strategy: any
+-- no-lts.yaml --
+app_name: lts
+stack:
+  - name: PostgreSQL
+    version: "18"
+    id_eol: postgresql
+    lts_strategy: any
