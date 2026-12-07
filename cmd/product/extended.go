@@ -32,10 +32,10 @@ geol product extended golang k8s
 geol product extended quarkus -n 15
 # Redirect output to a markdown file
 geol product extended quarkus > quarkus-eol.md
-# Export as JSON
+# Export as JSON (use -n 0 for all cycles)
 geol product extended golang --json`,
 	Short: "Display extended release information for specified products (latest 10 versions by default).",
-	Long:  `Retrieve and display detailed release data for one or more products, including cycle, release dates, support periods, and end-of-life information. By default, the latest 10 versions are shown for each product; use the --number flag to display the latest n versions instead. Results are formatted in a styled table for easy reading. Products must exist in the local cache or be available via the API.`,
+	Long:  `Retrieve and display detailed release data for one or more products, including cycle, release dates, support periods, and end-of-life information. By default, the latest 10 versions are shown for each product; use the --number flag to display the latest n versions instead. With --json, the "shown" and "total" fields report how many cycles are output out of how many exist (use -n 0 to output all of them). Results are formatted in a styled table for easy reading. Products must exist in the local cache or be available via the API.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		numberFlag, _ := cmd.Flags().GetInt("number")
 		jsonFlag, _ := cmd.Flags().GetBool("json")
@@ -121,6 +121,8 @@ func renderProductsJSON(allProducts []ProductReleases, numberFlag int) {
 			displayCount = len(prod.Releases)
 		}
 		allProducts[i].Releases = prod.Releases[:displayCount]
+		allProducts[i].Shown = displayCount
+		allProducts[i].Total = len(prod.Releases)
 	}
 
 	output, err := json.MarshalIndent(allProducts, "", "  ")
@@ -345,6 +347,8 @@ func FetchProductData(productName string) (ProductReleases, error) {
 
 	return ProductReleases{
 		Name:     apiResp.Result.Name,
+		Shown:    len(releases),
+		Total:    len(releases),
 		Releases: releases,
 	}, nil
 }
