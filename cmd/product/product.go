@@ -83,6 +83,7 @@ geol product mysql --json`,
 				}
 				if len(prodData.Releases) > 1 {
 					prodData.Releases = prodData.Releases[:1] // latest cycle only, as in the table
+					prodData.Shown = 1
 				}
 				jsonResults = append(jsonResults, prodData)
 				continue
