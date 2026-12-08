@@ -18,7 +18,9 @@ import (
 )
 
 func init() {
-	extendedCmd.Flags().IntP("number", "n", 10, "Number of latest versions to display (default: 10, 0 to show all)")
+	extendedCmd.Flags().IntP("number", "n", 10, "Number of latest versions to display (default: 10, 0 to show all, same as --all)")
+	extendedCmd.Flags().BoolP("all", "a", false, "Display every cycle (alias of --number 0)")
+	extendedCmd.MarkFlagsMutuallyExclusive("all", "number")
 	extendedCmd.Flags().Bool("json", false, "Output results in JSON format")
 }
 
@@ -28,6 +30,8 @@ var extendedCmd = &cobra.Command{
 	Aliases: []string{"e"},
 	Example: `# Show the latest 10 versions of Golang and Kubernetes
 geol product extended golang k8s
+# Show every version of MySQL (same as -n 0)
+geol product extended mysql --all
 # Show the latest 15 versions of Quarkus
 geol product extended quarkus -n 15
 # Redirect output to a markdown file
@@ -35,10 +39,13 @@ geol product extended quarkus > quarkus-eol.md
 # Export as JSON (use -n 0 for all cycles)
 geol product extended golang --json`,
 	Short: "Display extended release information for specified products (latest 10 versions by default).",
-	Long:  `Retrieve and display detailed release data for one or more products, including cycle, release dates, support periods, and end-of-life information. By default, the latest 10 versions are shown for each product; use the --number flag to display the latest n versions instead. With --json, the "shown" and "total" fields report how many cycles are output out of how many exist (use -n 0 to output all of them). Results are formatted in a styled table for easy reading. Products must exist in the local cache or be available via the API.`,
+	Long:  `Retrieve and display detailed release data for one or more products, including cycle, release dates, support periods, and end-of-life information. By default, the latest 10 versions are shown for each product; use --all (or --number 0) to display every version, or --number to display the latest n versions instead. With --json, the "shown" and "total" fields report how many cycles are output out of how many exist (use -n 0 to output all of them). Results are formatted in a styled table for easy reading. Products must exist in the local cache or be available via the API.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		numberFlag, _ := cmd.Flags().GetInt("number")
 		jsonFlag, _ := cmd.Flags().GetBool("json")
+		if allFlag, _ := cmd.Flags().GetBool("all"); allFlag {
+			numberFlag = 0
+		}
 		cliColorForced, _ := strconv.ParseBool(os.Getenv("CLICOLOR_FORCE"))
 		mdFlag := !term.IsTerminal(os.Stdout.Fd()) && !cliColorForced // detect if output is not a terminal
 
