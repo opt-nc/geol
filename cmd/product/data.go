@@ -12,6 +12,8 @@ type ReleaseInfo struct {
 
 type ProductReleases struct {
 	Name     string        `json:"name"`
+	Shown    int           `json:"shown"`
+	Total    int           `json:"total"`
 	Releases []ReleaseInfo `json:"releases"`
 }
 
