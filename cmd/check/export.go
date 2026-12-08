@@ -43,7 +43,9 @@ func exportCheck(jsonData []byte, ext, copyOptions string) error {
     s.unnest.status,
     TRY_CAST(s.unnest.days AS INTEGER) AS days,
     s.unnest.is_latest,
-    s.unnest.latest_version
+    s.unnest.latest_version,
+    NULLIF(s.unnest.error_type, '') AS error_type,
+    NULLIF(s.unnest.did_you_mean, '') AS did_you_mean
   FROM read_json('%s') AS t, UNNEST(t.software_components) AS s`, quote(in))
 	if _, err := db.Exec(view); err != nil {
 		return err

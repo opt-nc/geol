@@ -43,6 +43,8 @@ This command is useful for:
 | `-l, --log-level` | Logging level (`debug`, `info`, `warn`, `error`) |
 | `-s, --strict` | Exit with an error if any product is EOL |
 
+Exit codes: `0` OK, `1` violations with `--strict` or file-level error, `2` at least one component is `UNKNOWN` (incomplete audit, takes precedence over `1`).
+
 ## 💡 Examples
 
 Analyze the default stack file:

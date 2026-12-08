@@ -82,6 +82,16 @@ Arguments and `--file` are mutually exclusive, and no `.geol.yaml` is read. Per-
 geol check init postgresql@14 nodejs@22
 ```
 
+## 🚦 Exit codes and unknown components
+
+A component that cannot be checked (wrong `id_eol`, version not found, API error) never aborts the audit. It is reported with the `UNKNOWN` status, an `error` (`product_not_found`, `version_not_found` or `api_error`) and, when geol knows the fix, a `did_you_mean` suggestion (geol suggests, it never rewrites your file). `UNKNOWN` components are excluded from the stack score, which reports how many were `unchecked`. CSV and Parquet outputs gain the `error_type` and `did_you_mean` columns.
+
+| Exit code | Meaning |
+|-----------|---------|
+| `0` | All components checked, no violation (or EOL found without `--strict`) |
+| `1` | Violations with `--strict`, or file-level error (missing file, invalid YAML, bad flag) |
+| `2` | At least one component is `UNKNOWN` (incomplete audit), with or without `--strict`; takes precedence over `1` |
+
 ## 🚨 Use Strict Mode
 
 Enable strict mode to return a non-zero exit code when at least one product has reached its end-of-life date.

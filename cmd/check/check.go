@@ -2,6 +2,7 @@ package check
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -102,8 +103,88 @@ type stackTableRow struct {
 	// EolHealthScore is a 0-100 "technical debt" score computed by an EOL scoring function
 	// (see standardEolScore). Named eol_health_score (rather than score) so it isn't confused
 	// with the overall stack score exposed at the top level of the JSON output.
-	EolHealthScore int `json:"eol_health_score"`
+	// It is null for UNKNOWN components, which are excluded from scoring.
+	EolHealthScore *int `json:"eol_health_score"`
+	// Error and DidYouMean are only set for UNKNOWN components (they could not be checked).
+	Error      *rowError `json:"error,omitempty"`
+	DidYouMean string    `json:"did_you_mean,omitempty"`
 }
+
+const statusUnknown = "UNKNOWN"
+
+// Error types reported in the "error" field of an UNKNOWN component.
+const (
+	errTypeProductNotFound = "product_not_found"
+	errTypeVersionNotFound = "version_not_found"
+	errTypeAPI             = "api_error" // network error or unexpected API response (retryable)
+)
+
+// exitCodeIncomplete is the exit code returned when at least one component could not be checked.
+const exitCodeIncomplete = 2
+
+type rowError struct {
+	Type    string `json:"type"`
+	Message string `json:"message"`
+}
+
+// lookupError is a per-component lookup failure carrying a machine-readable type.
+type lookupError struct {
+	Type       string
+	Message    string
+	DidYouMean string
+}
+
+func (e *lookupError) Error() string { return e.Message }
+
+// unknownRow builds the row reported for a component that could not be checked.
+func unknownRow(item stackItem, warnDays int, err error) stackTableRow {
+	var le *lookupError
+	if !errors.As(err, &le) {
+		le = &lookupError{Type: errTypeAPI, Message: err.Error()}
+	}
+	return stackTableRow{
+		Software:      item.Name,
+		Version:       item.Version,
+		Status:        statusUnknown,
+		Days:          "-",
+		LatestVersion: "-",
+		LtsStrategy:   item.LtsStrategy,
+		WarnDays:      warnDays,
+		Error:         &rowError{Type: le.Type, Message: le.Message},
+		DidYouMean:    le.DidYouMean,
+	}
+}
+
+// unknownSummary lists the components that could not be checked, one per line.
+func unknownSummary(rows []stackTableRow) string {
+	var lines []string
+	for _, r := range rows {
+		if r.Status != statusUnknown || r.Error == nil {
+			continue
+		}
+		line := fmt.Sprintf("%s (%s): %s", r.Software, r.Version, strings.ReplaceAll(r.Error.Type, "_", " "))
+		if r.DidYouMean != "" {
+			line += fmt.Sprintf(", did you mean %q?", r.DidYouMean)
+		}
+		lines = append(lines, line)
+	}
+	if len(lines) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("%d %s could not be checked:\n- %s", len(lines), plural(len(lines), "component", "components"), strings.Join(lines, "\n- "))
+}
+
+func countUnknown(rows []stackTableRow) int {
+	n := 0
+	for _, r := range rows {
+		if r.Status == statusUnknown {
+			n++
+		}
+	}
+	return n
+}
+
+func intPtr(v int) *int { return &v }
 
 // riskThresholdDays is the number of days before EOL at which a component is considered an
 // "upcoming risk". This mirrors RISK_THRESHOLD_DAYS in the geol-check-report.qmd notebook.
@@ -191,6 +272,8 @@ type stackScore struct {
 	Eol     int    `json:"eol"`
 	Warn    int    `json:"warn"`
 	Total   int    `json:"total"`
+	// Unchecked is the number of UNKNOWN components, excluded from the average.
+	Unchecked int `json:"unchecked,omitempty"`
 }
 
 func plural(n int, singular, pluralForm string) string {
@@ -207,9 +290,13 @@ func computeStackScore(rows []stackTableRow) stackScore {
 		return stackScore{Value: 100, Color: "green", Message: "Healthy — No software components to evaluate"}
 	}
 
-	total, eol, warn := 0, 0, 0
+	total, eol, warn, unchecked := 0, 0, 0, 0
 	for _, r := range rows {
-		total += r.EolHealthScore
+		if r.Status == statusUnknown || r.EolHealthScore == nil {
+			unchecked++
+			continue
+		}
+		total += *r.EolHealthScore
 		switch r.Status {
 		case "EOL":
 			eol++
@@ -217,9 +304,12 @@ func computeStackScore(rows []stackTableRow) stackScore {
 			warn++
 		}
 	}
-	n := len(rows)
+	n := len(rows) - unchecked
+	if n == 0 {
+		return stackScore{Color: "red", Message: fmt.Sprintf("Unknown — None of the %d software components could be checked", unchecked), Unchecked: unchecked}
+	}
 	avg := int(math.Round(float64(total) / float64(n)))
-	s := stackScore{Value: avg, Eol: eol, Warn: warn, Total: n}
+	s := stackScore{Value: avg, Eol: eol, Warn: warn, Total: n, Unchecked: unchecked}
 
 	switch {
 	case eol > 0:
@@ -245,6 +335,9 @@ func computeStackScore(rows []stackTableRow) stackScore {
 	default:
 		s.Color = "red"
 		s.Message = "Critical — Several software components are severely outdated"
+	}
+	if unchecked > 0 {
+		s.Message += fmt.Sprintf("; %d %s could not be checked", unchecked, plural(unchecked, "component", "components"))
 	}
 	return s
 }
@@ -384,7 +477,7 @@ func getStackTableRows(stack []stackItem, today time.Time, flagWarnDays, default
 				IsLatest:       false,
 				LatestVersion:  "-",
 				WarnDays:       warnDays,
-				EolHealthScore: standardEolScore(eolDate, today, false, item.Version, "", manualIsLts, manualIsLatestLts),
+				EolHealthScore: intPtr(standardEolScore(eolDate, today, false, item.Version, "", manualIsLts, manualIsLatestLts)),
 			})
 			continue
 		}
@@ -395,11 +488,16 @@ func getStackTableRows(stack []stackItem, today time.Time, flagWarnDays, default
 		if item.LtsStrategy != "" {
 			activeLts, latestLts, latestLtsDate, ltsErr := lookupLtsInfo(item.IdEol)
 			if ltsErr != nil {
-				log.Fatal().Msgf("LTS strategy check failed for %s: %v", item.Name, ltsErr)
+				log.Error().Msgf("%s: LTS strategy check failed: %v", item.Name, ltsErr)
+				rows = append(rows, unknownRow(item, warnDays, ltsErr))
+				continue
 			}
 			lookedUpActiveLts, lookedUpLatestLts = activeLts, latestLts
 			if len(activeLts) == 0 {
-				log.Fatal().Msgf("%s (%s): lts_strategy is set to '%s' but no active LTS versions are available for this product", item.Name, item.IdEol, item.LtsStrategy)
+				msg := fmt.Sprintf("%s (%s): lts_strategy is set to '%s' but no active LTS versions are available for this product", item.Name, item.IdEol, item.LtsStrategy)
+				log.Error().Msg(msg)
+				violations = append(violations, msg)
+				errorOut = true
 			}
 
 			switch item.LtsStrategy {
@@ -411,11 +509,14 @@ func getStackTableRows(stack []stackItem, today time.Time, flagWarnDays, default
 						break
 					}
 				}
-				if !isLts {
-					log.Fatal().Msgf("%s %s: lts_strategy 'any' requires an active LTS version, but %s is not LTS (active LTS: %s)", item.Name, item.Version, item.Version, strings.Join(activeLts, ", "))
+				if !isLts && len(activeLts) > 0 {
+					msg := fmt.Sprintf("%s %s: lts_strategy 'any' requires an active LTS version, but %s is not LTS (active LTS: %s)", item.Name, item.Version, item.Version, strings.Join(activeLts, ", "))
+					log.Error().Msg(msg)
+					violations = append(violations, msg)
+					errorOut = true
 				}
 			case "latest":
-				if item.Version != latestLts {
+				if len(activeLts) > 0 && item.Version != latestLts {
 					// Apply grace period: if lts_grace_days > 0 and the latest LTS was released
 					// less than lts_grace_days days ago, warn instead of failing.
 					withinGrace := false
@@ -442,7 +543,9 @@ func getStackTableRows(stack []stackItem, today time.Time, flagWarnDays, default
 
 		eolDate, isLatest, latestVersion, eolLookupErr := lookupEolDate(item.IdEol, item.Version, today)
 		if eolLookupErr != nil {
-			log.Fatal().Msgf("%s %s: %v", item.Name, item.Version, eolLookupErr)
+			log.Error().Msgf("%s: %v", item.Name, eolLookupErr)
+			rows = append(rows, unknownRow(item, warnDays, eolLookupErr))
+			continue
 		}
 
 		// Determine LTS status for score computation, reusing the lookup already performed
@@ -496,7 +599,7 @@ func getStackTableRows(stack []stackItem, today time.Time, flagWarnDays, default
 			LatestVersion:  latestVersion,
 			LtsStrategy:    item.LtsStrategy,
 			WarnDays:       warnDays,
-			EolHealthScore: standardEolScore(eolDate, today, isLatest, item.Version, latestVersion, isLts, isLatestLts),
+			EolHealthScore: intPtr(standardEolScore(eolDate, today, isLatest, item.Version, latestVersion, isLts, isLatestLts)),
 		})
 
 		// Check always-latest flag
@@ -637,7 +740,7 @@ func lookupEolDate(idEol, version string, referenceDate time.Time) (string, bool
 	}
 
 	if !found {
-		return "", false, "", fmt.Errorf("product with id_eol %s not found in the API", idEol)
+		return "", false, "", &lookupError{Type: errTypeProductNotFound, Message: fmt.Sprintf("product with id_eol %s not found in the API", idEol)}
 	}
 
 	if len(prod) > 0 {
@@ -654,10 +757,14 @@ func lookupEolDate(idEol, version string, referenceDate time.Time) (string, bool
 			return "", false, "", fmt.Errorf("error reading response for %s: %w", prod, err)
 		}
 		if resp.StatusCode != 200 {
-			if suggestion := findVersionSuggestion(prod, version); suggestion != "" {
-				log.Info().Msgf("Version %q not found for product %q in endoflife.date. Did you mean %q? Consider updating your .geol.yaml to: version: \"%s\"", version, prod, suggestion, suggestion)
+			if resp.StatusCode != http.StatusNotFound {
+				return "", false, "", fmt.Errorf("error requesting %s version %s (status %d)", prod, version, resp.StatusCode)
 			}
-			return "", false, "", fmt.Errorf("product %s version %s not found (status %d)", prod, version, resp.StatusCode)
+			suggestion := findVersionSuggestion(prod, version)
+			if suggestion != "" {
+				log.Warn().Msgf("Version %q not found for product %q in endoflife.date. Did you mean %q? Consider updating your .geol.yaml to: version: \"%s\"", version, prod, suggestion, suggestion)
+			}
+			return "", false, "", &lookupError{Type: errTypeVersionNotFound, Message: fmt.Sprintf("version %s not found for %s", version, prod), DidYouMean: suggestion}
 		}
 		var apiResp struct {
 			Result struct {
@@ -762,7 +869,7 @@ func lookupLtsInfo(idEol string) ([]string, string, string, error) {
 		}
 	}
 	if !found {
-		return nil, "", "", fmt.Errorf("product with id_eol %s not found in the API", idEol)
+		return nil, "", "", &lookupError{Type: errTypeProductNotFound, Message: fmt.Sprintf("product with id_eol %s not found in the API", idEol)}
 	}
 
 	url := utilities.APIUrl + "products/" + prod
@@ -818,6 +925,7 @@ func renderStackTable(rows []stackTableRow) string {
 	green := lipgloss.NewStyle().Foreground(lipgloss.Color("46"))
 	orange := lipgloss.NewStyle().Foreground(lipgloss.Color("208"))
 	red := lipgloss.NewStyle().Foreground(lipgloss.Color("196"))
+	purple := lipgloss.NewStyle().Foreground(lipgloss.Color("141"))
 
 	t := table.New()
 	t.Headers(
@@ -827,6 +935,7 @@ func renderStackTable(rows []stackTableRow) string {
 		var daysStr string
 		var statusStr string
 		var latestStr string
+		var scoreStr string
 		switch r.Status {
 		case "EOL":
 			statusStr = red.Render(r.Status)
@@ -837,14 +946,23 @@ func renderStackTable(rows []stackTableRow) string {
 		case "WARN":
 			statusStr = orange.Render(r.Status)
 			daysStr = orange.Render(r.Days)
+		case statusUnknown:
+			statusStr = purple.Render(r.Status)
+			daysStr = r.Days
 		default:
 			statusStr = r.Status
 			daysStr = r.Days
 		}
-		if r.IsLatest {
-			latestStr = green.Render("true")
+		if r.Status == statusUnknown {
+			latestStr = "-"
+			scoreStr = "-"
 		} else {
-			latestStr = red.Render("false")
+			scoreStr = renderScoreValue(*r.EolHealthScore)
+			if r.IsLatest {
+				latestStr = green.Render("true")
+			} else {
+				latestStr = red.Render("false")
+			}
 		}
 		t.Row(
 			r.Software,
@@ -854,7 +972,7 @@ func renderStackTable(rows []stackTableRow) string {
 			daysStr,
 			latestStr,
 			r.LatestVersion,
-			renderScoreValue(r.EolHealthScore),
+			scoreStr,
 		)
 	}
 	if term.IsTerminal(int(os.Stdout.Fd())) {
@@ -872,6 +990,26 @@ func renderStackTable(rows []stackTableRow) string {
 		return lipgloss.NewStyle().Foreground(lipgloss.Color("252")).Align(lipgloss.Left).Padding(0, padding)
 	})
 	return t.Render()
+}
+
+// exportRow is the flat row written to CSV/Parquet. Error columns are always present (empty
+// when the component was checked) so the DuckDB schema stays stable.
+type exportRow struct {
+	stackTableRow
+	ErrorType  string `json:"error_type"`
+	DidYouMean string `json:"did_you_mean"`
+}
+
+func toExportRows(rows []stackTableRow) []exportRow {
+	out := make([]exportRow, 0, len(rows))
+	for _, r := range rows {
+		e := exportRow{stackTableRow: r, DidYouMean: r.DidYouMean}
+		if r.Error != nil {
+			e.ErrorType = r.Error.Type
+		}
+		out = append(out, e)
+	}
+	return out
 }
 
 const defaultAppName = "Application"
@@ -954,7 +1092,14 @@ var CheckCmd = &cobra.Command{
 	},
 	Long: `The 'check' command analyzes each software component listed in your stack YAML file (default: .geol.yaml), retrieves End-of-Life (EOL) information, and displays the EOL status report. Great to identify outdated software in a given stack.
 Components can also be passed directly as <id_eol>@<version> arguments, without any YAML file (per-component options such as lts_strategy stay in the YAML file).
-Try using 'geol check init' to generate a sample stack YAML file. See https://opt-nc.github.io/geol/docs/tutorial-basics/check-command for more`,
+Try using 'geol check init' to generate a sample stack YAML file. See https://opt-nc.github.io/geol/docs/tutorial-basics/check-command for more
+
+A component that cannot be checked (unknown id_eol, version not found, API error) never aborts the audit: it is reported with the UNKNOWN status, an error (product_not_found, version_not_found, api_error) and, when available, a did_you_mean suggestion.
+
+Exit codes:
+  0  all components checked, no violation (or EOL found without --strict)
+  1  violations found with --strict, or file-level error (file, YAML, flags)
+  2  at least one component is UNKNOWN (incomplete audit), reported after the full report; takes precedence over --strict`,
 	Example: `geol check
 geol check postgresql@14 nodejs@22 debian@13 --date 2026-11-26 --json
 geol check postgres@14 node@22 --app-name shop
@@ -1054,16 +1199,20 @@ geol check --parquet > check.parquet`,
 		score := computeStackScore(rows)
 
 		if jsonOutput || parquetOutput || csvOutput {
+			var components any = rows
+			if parquetOutput || csvOutput {
+				components = toExportRows(rows)
+			}
 			output := struct {
-				Title              string          `json:"title"`
-				WarnDays           int             `json:"warn_days"`
-				Score              []stackScore    `json:"score"`
-				SoftwareComponents []stackTableRow `json:"software_components"`
+				Title              string       `json:"title"`
+				WarnDays           int          `json:"warn_days"`
+				Score              []stackScore `json:"score"`
+				SoftwareComponents any          `json:"software_components"`
 			}{
 				Title:              config.AppName,
 				WarnDays:           resolveWarnDays(flagWarnDays, nil, config.Defaults.WarnDays),
 				Score:              []stackScore{score},
-				SoftwareComponents: rows,
+				SoftwareComponents: components,
 			}
 			jsonData, err := json.MarshalIndent(output, "", "  ")
 			if err != nil {
@@ -1096,12 +1245,22 @@ geol check --parquet > check.parquet`,
 			_, _ = lipgloss.Println(renderSectionHeader("Software Components"))
 			_, _ = lipgloss.Println()
 			_, _ = lipgloss.Println(tableStr)
+			if summary := unknownSummary(rows); summary != "" {
+				_, _ = lipgloss.Println()
+				_, _ = lipgloss.Println(summary)
+			}
 		}
 
 		if len(violations) > 0 {
 			for _, violation := range violations {
 				log.Error().Msg(violation)
 			}
+		}
+
+		// An incomplete audit always fails (exit code 2), even without --strict.
+		if unknown := countUnknown(rows); unknown > 0 {
+			log.Error().Msgf("%d %s could not be checked: the audit is incomplete.", unknown, plural(unknown, "component", "components"))
+			os.Exit(exitCodeIncomplete)
 		}
 
 		if errorOut && strict {
