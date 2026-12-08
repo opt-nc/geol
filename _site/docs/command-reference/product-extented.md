@@ -18,7 +18,9 @@ The `extended` subcommand displays detailed release information for a product tr
 
 Unlike `product describe`, which provides a summary, `product extended` shows multiple product releases and their lifecycle information.
 
-By default, the latest 10 releases are displayed.
+By default, the latest 10 releases are displayed, whatever the output format. Use `--all` (or `-n 0`) to display every release, or `-n <count>` to display the latest `<count>` releases. `--all` and `-n` cannot be combined.
+
+With `--json`, each product carries `shown` and `total` fields telling how many releases are output out of how many exist, so a truncated list is never mistaken for a complete one. A warning on stderr also suggests `--all` when the list is cut.
 
 This command is particularly useful when planning upgrades, migrations, or lifecycle reviews.
 
@@ -29,6 +31,27 @@ Display extended lifecycle information for Golang:
 ```bash
 geol product extended golang
 ```
+
+Display every release of MySQL, or only the latest 15:
+
+```bash
+geol product extended mysql --all
+geol product extended mysql -n 15
+```
+
+Export every release as JSON:
+
+```bash
+geol product extended mysql --all --json | jq '.[0] | {shown, total}'
+```
+
+## ⚙️ Options
+
+| Option | Description |
+|--------|-------------|
+| `-a, --all` | Display every release (alias of `-n 0`) |
+| `-n, --number` | Number of latest releases to display (default: 10, `0` for all) |
+| `--json` | Output results in JSON format |
 
 
 ## 📸 Example Output
