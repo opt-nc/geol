@@ -64,6 +64,7 @@ require (
 	github.com/srwiley/oksvg v0.0.0-20261210181853-9c80e0ef424a // indirect
 	github.com/srwiley/rasterx v0.0.0-20261128054241-78f2104be592 // indirect
 	github.com/xo/terminfo v1.3.1 // indirect
+	github.com/xrash/smetrics v0.0.0-20261013231157-39c47d93efba // indirect
 	github.com/yuin/goldmark v1.8.7 // indirect
 	github.com/yuin/goldmark-emoji v1.0.6 // indirect
 	github.com/zeebo/xxh3 v1.2.0 // indirect

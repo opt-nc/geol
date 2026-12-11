@@ -71,7 +71,7 @@ geol product describe nodejs --json`,
 			}
 		}
 		if !found {
-			log.Error().Msgf("Product '%s' not found in the API.", prodArg)
+			log.Error().Msg(utilities.ProductNotFoundMessage(prodArg, utilities.SuggestProductsFromCache(prodArg, products.Products)))
 			os.Exit(1)
 		}
 

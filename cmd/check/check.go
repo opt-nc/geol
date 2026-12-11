@@ -136,6 +136,16 @@ type lookupError struct {
 
 func (e *lookupError) Error() string { return e.Message }
 
+// productNotFound builds the lookup error for an unknown id_eol, with the best suggestion if any.
+func productNotFound(idEol string, products map[string][]string) *lookupError {
+	suggestions := utilities.SuggestProductsFromCache(idEol, products)
+	le := &lookupError{Type: errTypeProductNotFound, Message: utilities.ProductNotFoundMessage(idEol, suggestions)}
+	if len(suggestions) > 0 {
+		le.DidYouMean = suggestions[0].Name
+	}
+	return le
+}
+
 // unknownRow builds the row reported for a component that could not be checked.
 func unknownRow(item stackItem, warnDays int, err error) stackTableRow {
 	var le *lookupError
@@ -740,7 +750,7 @@ func lookupEolDate(idEol, version string, referenceDate time.Time) (string, bool
 	}
 
 	if !found {
-		return "", false, "", &lookupError{Type: errTypeProductNotFound, Message: fmt.Sprintf("product with id_eol %s not found in the API", idEol)}
+		return "", false, "", productNotFound(idEol, products.Products)
 	}
 
 	if len(prod) > 0 {
@@ -869,7 +879,7 @@ func lookupLtsInfo(idEol string) ([]string, string, string, error) {
 		}
 	}
 	if !found {
-		return nil, "", "", &lookupError{Type: errTypeProductNotFound, Message: fmt.Sprintf("product with id_eol %s not found in the API", idEol)}
+		return nil, "", "", productNotFound(idEol, products.Products)
 	}
 
 	url := utilities.APIUrl + "products/" + prod
