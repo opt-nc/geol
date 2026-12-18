@@ -184,6 +184,51 @@ func unknownSummary(rows []stackTableRow) string {
 	return fmt.Sprintf("%d %s could not be checked:\n- %s", len(lines), plural(len(lines), "component", "components"), strings.Join(lines, "\n- "))
 }
 
+// statusSummary groups component names ("software version") by status.
+type statusSummary struct {
+	Eol     []string `json:"eol"`
+	Warn    []string `json:"warn"`
+	Ok      []string `json:"ok"`
+	Unknown []string `json:"unknown"`
+}
+
+func computeStatusSummary(rows []stackTableRow) statusSummary {
+	s := statusSummary{Eol: []string{}, Warn: []string{}, Ok: []string{}, Unknown: []string{}}
+	for _, r := range rows {
+		name := r.Software
+		if !strings.HasSuffix(name, " "+r.Version) {
+			name = strings.TrimSpace(name + " " + r.Version)
+		}
+		switch r.Status {
+		case "EOL":
+			s.Eol = append(s.Eol, name)
+		case "WARN":
+			s.Warn = append(s.Warn, name)
+		case statusUnknown:
+			s.Unknown = append(s.Unknown, name)
+		default:
+			s.Ok = append(s.Ok, name)
+		}
+	}
+	return s
+}
+
+func renderStatusSummary(s statusSummary, warnDays int) string {
+	line := func(label string, names []string) string {
+		list := "-"
+		if len(names) > 0 {
+			list = strings.Join(names, ", ")
+		}
+		return fmt.Sprintf("%s (%d): %s", label, len(names), list)
+	}
+	return strings.Join([]string{
+		line("EOL", s.Eol),
+		line(fmt.Sprintf("WARN within %d days", warnDays), s.Warn),
+		line("OK", s.Ok),
+		line("UNKNOWN", s.Unknown),
+	}, "\n\n")
+}
+
 func countUnknown(rows []stackTableRow) int {
 	n := 0
 	for _, r := range rows {
@@ -1214,14 +1259,16 @@ geol check --parquet > check.parquet`,
 				components = toExportRows(rows)
 			}
 			output := struct {
-				Title              string       `json:"title"`
-				WarnDays           int          `json:"warn_days"`
-				Score              []stackScore `json:"score"`
-				SoftwareComponents any          `json:"software_components"`
+				Title              string        `json:"title"`
+				WarnDays           int           `json:"warn_days"`
+				Score              []stackScore  `json:"score"`
+				Summary            statusSummary `json:"summary"`
+				SoftwareComponents any           `json:"software_components"`
 			}{
 				Title:              config.AppName,
 				WarnDays:           resolveWarnDays(flagWarnDays, nil, config.Defaults.WarnDays),
 				Score:              []stackScore{score},
+				Summary:            computeStatusSummary(rows),
 				SoftwareComponents: components,
 			}
 			jsonData, err := json.MarshalIndent(output, "", "  ")
@@ -1251,6 +1298,10 @@ geol check --parquet > check.parquet`,
 			_, _ = lipgloss.Println(renderSectionHeader("Stack Debt Score"))
 			_, _ = lipgloss.Println()
 			_, _ = lipgloss.Println(renderStackScore(score))
+			_, _ = lipgloss.Println()
+			_, _ = lipgloss.Println(renderSectionHeader("Summary by Status"))
+			_, _ = lipgloss.Println()
+			_, _ = lipgloss.Println(renderStatusSummary(computeStatusSummary(rows), resolveWarnDays(flagWarnDays, nil, config.Defaults.WarnDays)))
 			_, _ = lipgloss.Println()
 			_, _ = lipgloss.Println(renderSectionHeader("Software Components"))
 			_, _ = lipgloss.Println()
