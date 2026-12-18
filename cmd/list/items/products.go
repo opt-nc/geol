@@ -56,6 +56,7 @@ geol l p -t`,
 		if jsonFlag, _ := cmd.Flags().GetBool("json"); jsonFlag {
 			type productEntry struct {
 				Name    string   `json:"name"`
+				Label   string   `json:"label"`
 				Aliases []string `json:"aliases"`
 			}
 			entries := make([]productEntry, 0, len(names))
@@ -65,7 +66,7 @@ geol l p -t`,
 					aliases = append(aliases, a[1:]...) // same alias selection as --tree
 					sort.Strings(aliases)
 				}
-				entries = append(entries, productEntry{name, aliases})
+				entries = append(entries, productEntry{name, products.ProductLabel(name), aliases})
 			}
 			if err := utilities.PrintJSON(entries); err != nil {
 				log.Error().Err(err).Msg("Error encoding JSON")

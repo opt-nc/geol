@@ -13,10 +13,29 @@ import (
 // Product represents a product with its name and aliases from the API.
 type Product struct {
 	Name    string   `json:"name"`
+	Label   string   `json:"label"`
 	Aliases []string `json:"aliases"`
 }
 type ProductsFile struct {
 	Products map[string][]string `json:"products"`
+	// Labels maps a product id to its human-readable endoflife.date label (e.g. maven -> Apache Maven).
+	Labels map[string]string `json:"labels,omitempty"`
+}
+
+// ProductLabel returns the human-readable label of a product id, or "" when unknown.
+func (p ProductsFile) ProductLabel(id string) string {
+	if l, ok := p.Labels[id]; ok {
+		return l
+	}
+	// The id may be an alias (e.g. maven -> apache-maven).
+	for name, aliases := range p.Products {
+		for _, a := range aliases {
+			if a == id {
+				return p.Labels[name]
+			}
+		}
+	}
+	return ""
 }
 
 // GetProductsPath returns the path to the products.json file in the user's config directory.
@@ -84,11 +103,14 @@ func FetchAndSaveProducts(cmd *cobra.Command) error {
 		return err
 	}
 
-	products := ProductsFile{Products: make(map[string][]string)}
+	products := ProductsFile{Products: make(map[string][]string), Labels: make(map[string]string)}
 	for _, p := range apiResp.Result {
 		aliases := []string{p.Name}
 		aliases = append(aliases, p.Aliases...)
 		products.Products[p.Name] = aliases
+		if p.Label != "" {
+			products.Labels[p.Name] = p.Label
+		}
 	}
 
 	// Marshal the data to JSON
@@ -128,6 +150,12 @@ func GetProductsWithCacheRefresh(cmd *cobra.Command, productsPath string) (Produ
 		if err := readAndUnmarshalProducts(productsPath, &products); err != nil {
 			log.Error().Err(err).Msg("Error parsing JSON after refresh")
 			return products, err
+		}
+	}
+	// Caches written by older versions have no labels: refresh once to get them.
+	if len(products.Labels) == 0 {
+		if err := FetchAndSaveProducts(cmd); err == nil {
+			_ = readAndUnmarshalProducts(productsPath, &products)
 		}
 	}
 	return products, nil

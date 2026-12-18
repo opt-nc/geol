@@ -91,7 +91,9 @@ func resolveWarnDays(flagValue, componentValue, defaultsValue *int) int {
 }
 
 type stackTableRow struct {
-	Software      string `json:"software"`
+	Software string `json:"software"`
+	// Label is the endoflife.date human-readable product name (e.g. "Apache Maven"); empty when unknown.
+	Label         string `json:"label"`
 	Version       string `json:"version"`
 	EolDate       string `json:"eol_date"`
 	Status        string `json:"status"`
@@ -108,6 +110,8 @@ type stackTableRow struct {
 	// Error and DidYouMean are only set for UNKNOWN components (they could not be checked).
 	Error      *rowError `json:"error,omitempty"`
 	DidYouMean string    `json:"did_you_mean,omitempty"`
+
+	idEol string
 }
 
 const statusUnknown = "UNKNOWN"
@@ -153,6 +157,7 @@ func unknownRow(item stackItem, warnDays int, err error) stackTableRow {
 		le = &lookupError{Type: errTypeAPI, Message: err.Error()}
 	}
 	return stackTableRow{
+		idEol:         item.IdEol,
 		Software:      item.Name,
 		Version:       item.Version,
 		Status:        statusUnknown,
@@ -196,7 +201,9 @@ func computeStatusSummary(rows []stackTableRow) statusSummary {
 	s := statusSummary{Eol: []string{}, Warn: []string{}, Ok: []string{}, Unknown: []string{}}
 	for _, r := range rows {
 		name := r.Software
-		if !strings.HasSuffix(name, " "+r.Version) {
+		if r.Label != "" {
+			name = r.Label + " " + r.Version
+		} else if !strings.HasSuffix(name, " "+r.Version) {
 			name = strings.TrimSpace(name + " " + r.Version)
 		}
 		switch r.Status {
@@ -448,6 +455,18 @@ func getStackTableRows(stack []stackItem, today time.Time, flagWarnDays, default
 	errorOut := false
 	violations := []string{}
 
+	var labels utilities.ProductsFile
+	if productsPath, err := utilities.GetProductsPath(); err == nil {
+		labels, _ = utilities.GetProductsWithCacheRefresh(nil, productsPath)
+	}
+	// displayName is the label (falling back to the id) shown in log messages.
+	displayName := func(item stackItem) string {
+		if l := labels.ProductLabel(item.IdEol); l != "" {
+			return l
+		}
+		return item.IdEol
+	}
+
 	for _, item := range stack {
 		// Skip items marked with skip: true
 		if item.Skip {
@@ -512,18 +531,19 @@ func getStackTableRows(stack []stackItem, today time.Time, flagWarnDays, default
 				days := (-daysInt % 365) % 30
 				log.Error().Msgf(
 					"%s %s (%s) is %dy %dm %dd past EOL (manual EOL: %s)",
-					item.Name, item.Version, item.Name, years, months, days, eolDate,
+					displayName(item), item.Version, item.IdEol, years, months, days, eolDate,
 				)
 			} else if daysInt < warnDays {
 				status = "WARN"
 				log.Warn().Msgf(
 					"%s %s (%s) is nearing EOL in %dd (manual EOL: %s, warn_days: %d)",
-					item.Name, item.Version, item.Name, daysInt, eolDate, warnDays,
+					displayName(item), item.Version, item.IdEol, daysInt, eolDate, warnDays,
 				)
 			} else {
 				status = "OK"
 			}
 			rows = append(rows, stackTableRow{
+				idEol:          item.IdEol,
 				Software:       item.Name,
 				Version:        item.Version,
 				EolDate:        eolDate,
@@ -629,13 +649,13 @@ func getStackTableRows(stack []stackItem, today time.Time, flagWarnDays, default
 				days := (-daysInt % 365) % 30
 				log.Error().Msgf(
 					"%s %s (%s) is %dy %dm %dd past EOL (EOL: %s)",
-					item.Name, item.Version, item.Name, years, months, days, eolDate,
+					displayName(item), item.Version, item.IdEol, years, months, days, eolDate,
 				)
 			} else if daysInt < warnDays {
 				status = "WARN"
 				log.Warn().Msgf(
 					"%s %s (%s) is nearing EOL in %dd (EOL: %s, warn_days: %d)",
-					item.Name, item.Version, item.Name, daysInt, eolDate, warnDays,
+					displayName(item), item.Version, item.IdEol, daysInt, eolDate, warnDays,
 				)
 			} else {
 				status = "OK"
@@ -645,6 +665,7 @@ func getStackTableRows(stack []stackItem, today time.Time, flagWarnDays, default
 			status = "OK"
 		}
 		rows = append(rows, stackTableRow{
+			idEol:          item.IdEol,
 			Software:       item.Name,
 			Version:        item.Version,
 			EolDate:        eolDate,
@@ -698,6 +719,9 @@ func getStackTableRows(stack []stackItem, today time.Time, flagWarnDays, default
 		// fallback to lexicographical if problem
 		return rows[i].Days < rows[j].Days
 	})
+	for i := range rows {
+		rows[i].Label = labels.ProductLabel(rows[i].idEol)
+	}
 	return rows, errorOut, violations
 }
 
@@ -984,7 +1008,7 @@ func renderStackTable(rows []stackTableRow) string {
 
 	t := table.New()
 	t.Headers(
-		"Software", "Version", "EOL Date", "Status", "Days", "Is Latest", "Latest", "EOL Health Score",
+		"Software", "Label", "Version", "EOL Date", "Status", "Days", "Is Latest", "Latest", "EOL Health Score",
 	)
 	for _, r := range rows {
 		var daysStr string
@@ -1021,6 +1045,7 @@ func renderStackTable(rows []stackTableRow) string {
 		}
 		t.Row(
 			r.Software,
+			r.Label,
 			r.Version,
 			r.EolDate,
 			statusStr,
