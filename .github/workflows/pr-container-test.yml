@@ -9,7 +9,7 @@ permissions:
 jobs:
   build-oci:
     name: 🔨 Build OCI Image (no push)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -33,3 +33,14 @@ jobs:
           args: release --clean --snapshot --skip=publish --config .goreleaser_oci.yaml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Smoke test image (geol version)
+        run: |
+          image=$(docker image ls --format '{{.Repository}}:{{.Tag}}' | grep '^optnc/geol:\|^docker.io/optnc/geol:' | head -n1)
+          if [ -z "$image" ]; then
+            echo "::error::No optnc/geol image found locally"
+            docker image ls
+            exit 1
+          fi
+          echo "Testing $image"
+          docker run --rm "$image" version
