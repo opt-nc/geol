@@ -253,7 +253,7 @@ jobs:
       
   publish-oci:
     name: 🐳 Publish OCI Images
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     needs: publish-release
     if: needs.release.outputs.new_release_published == 'true'
     permissions:
