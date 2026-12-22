@@ -129,8 +129,8 @@ github.com/opencontainers/image-spec v1.1.1 h1:y0fUlFfIZhPF1W537XOLg0/fcx6zcHCJw
 github.com/opencontainers/image-spec v1.1.1/go.mod h1:qpqAh3Dmcf36wStyyWU+kCeDgrGnAve2nCC8+7h8Q0M=
 github.com/pelletier/go-toml/v2 v2.4.3 h1:GTRvJQutkOSftxIFD5xw9aepkYNuPWmVJpffdDPYVpY=
 github.com/pelletier/go-toml/v2 v2.4.3/go.mod h1:2gIqNv+qfxSVS7cM2xJQKtLSTLUE9V8t9Stt+h56mCY=
-github.com/phuslu/log v1.0.139 h1:ZkhAbvq6Xoa1UoXvb8eMzql/HoUHlUUwKKPilbU4qxY=
-github.com/phuslu/log v1.0.139/go.mod h1:GYElPZLxBdIMMGZkGggLHDQ33zQJjqsHdJns+flCTyE=
+github.com/phuslu/log v1.0.140 h1:9sXAwAixkHcDgG3RnvrJChWXTZ04LetmK7hQiuJ1jrg=
+github.com/phuslu/log v1.0.140/go.mod h1:GYElPZLxBdIMMGZkGggLHDQ33zQJjqsHdJns+flCTyE=
 github.com/pierrec/lz4/v4 v4.1.35 h1:gb6cKNrUwWd1R9W3Vo5o+ahQ61JgPMQmNJQqPkmrW7I=
 github.com/pierrec/lz4/v4 v4.1.35/go.mod h1:R7aiqKav9M7+k1JW19D7y7rcavDvw9Te/YTdFJyNXBs=
 github.com/protocolbuffers/txtpbfmt v0.0.0-20261204212908-c14cacc311d3 h1:257z1lEJU9e5OLDXTZZTXif1QuYOgqTThxITf9I6puE=
