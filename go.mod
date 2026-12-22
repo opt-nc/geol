@@ -14,7 +14,7 @@ require (
 	github.com/common-nighthawk/go-figure v0.0.0-20210622060536-734e95fb86be
 	github.com/duckdb/duckdb-go/v2 v2.20001.0
 	github.com/mattn/go-sqlite3 v1.14.55
-	github.com/phuslu/log v1.0.139
+	github.com/phuslu/log v1.0.140
 	github.com/spf13/cobra v1.10.2
 	github.com/xrash/smetrics v0.0.0-20261013231157-39c47d93efba
 	golang.org/x/term v0.49.0
