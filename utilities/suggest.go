@@ -174,28 +174,38 @@ func ProductNotFoundMessage(input string, s []Suggestion) string {
 	return msg
 }
 
+// SearchResult is a product found for a search term.
+type SearchResult struct {
+	Name  string
+	Term  string
+	Score float64
+}
+
 // SearchProducts ranks products (ids, aliases and labels) against each term and
-// returns the best score per product, highest first. It only lists candidates.
-func SearchProducts(terms []string, products ProductsFile) []Suggestion {
-	best := map[string]float64{}
+// returns, per product, its best score and the term that gave it, highest first.
+// It only lists candidates.
+func SearchProducts(terms []string, products ProductsFile) []SearchResult {
+	best := map[string]SearchResult{}
 	for _, term := range terms {
 		in := normalizeName(term)
 		if in == "" {
 			continue
 		}
+		raw := strings.ToLower(strings.TrimSpace(term))
 		for name, names := range products.Products {
-			s := max(scoreName(in, normalizeName(name)), scoreName(in, normalizeName(products.ProductLabel(name))))
+			label := products.ProductLabel(name)
+			s := max(searchScore(raw, in, name), searchScore(raw, in, label))
 			for _, a := range names {
-				s = max(s, scoreName(in, normalizeName(a)))
+				s = max(s, searchScore(raw, in, a))
 			}
-			if s >= suggestThreshold && s > best[name] {
-				best[name] = s
+			if s >= suggestThreshold && s > best[name].Score {
+				best[name] = SearchResult{name, term, s}
 			}
 		}
 	}
-	res := make([]Suggestion, 0, len(best))
-	for n, s := range best {
-		res = append(res, Suggestion{n, s})
+	res := make([]SearchResult, 0, len(best))
+	for _, r := range best {
+		res = append(res, r)
 	}
 	sort.Slice(res, func(i, j int) bool {
 		if res[i].Score != res[j].Score {
@@ -204,4 +214,23 @@ func SearchProducts(terms []string, products ProductsFile) []Suggestion {
 		return res[i].Name < res[j].Name
 	})
 	return res
+}
+
+// searchScore scores a term against a candidate. A term equal to one word of the
+// candidate, ignoring punctuation ("net" or ".net" in "Microsoft .NET"), is an exact
+// match; other terms are fuzzy-matched, except terms under 3 characters which only match exactly.
+func searchScore(raw, in, candidate string) float64 {
+	for _, w := range strings.Fields(strings.ToLower(candidate)) {
+		if w == raw || normalizeName(w) == in {
+			return 1
+		}
+	}
+	c := normalizeName(candidate)
+	if len(in) < 3 {
+		if in == c {
+			return 1
+		}
+		return 0
+	}
+	return scoreName(in, c)
 }

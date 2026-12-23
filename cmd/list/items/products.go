@@ -2,6 +2,7 @@ package items
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"sort"
 	"strconv"
@@ -127,6 +128,7 @@ geol l p -t`,
 
 func printSearch(cmd *cobra.Command, products utilities.ProductsFile, terms []string) {
 	type searchEntry struct {
+		Search  string   `json:"search"`
 		Name    string   `json:"name"`
 		Aliases []string `json:"aliases"`
 		Label   string   `json:"label"`
@@ -139,7 +141,7 @@ func printSearch(cmd *cobra.Command, products utilities.ProductsFile, terms []st
 			aliases = append(aliases, a[1:]...)
 			sort.Strings(aliases)
 		}
-		entries = append(entries, searchEntry{s.Name, aliases, products.ProductLabel(s.Name), s.Score})
+		entries = append(entries, searchEntry{s.Term, s.Name, aliases, products.ProductLabel(s.Name), math.Round(s.Score*100) / 100})
 	}
 	if jsonFlag, _ := cmd.Flags().GetBool("json"); jsonFlag {
 		if err := utilities.PrintJSON(entries); err != nil {
@@ -148,9 +150,9 @@ func printSearch(cmd *cobra.Command, products utilities.ProductsFile, terms []st
 		}
 		return
 	}
-	t := table.New().Headers("Software", "Label", "Aliases", "Score")
+	t := table.New().Headers("Search", "Software", "Label", "Aliases", "Score")
 	for _, e := range entries {
-		t.Row(e.Name, e.Label, strings.Join(e.Aliases, ", "), fmt.Sprintf("%.2f", e.Score))
+		t.Row(e.Search, e.Name, e.Label, strings.Join(e.Aliases, ", "), fmt.Sprintf("%.2f", e.Score))
 	}
 	if term.IsTerminal(int(os.Stdout.Fd())) {
 		t.Border(lipgloss.RoundedBorder())
