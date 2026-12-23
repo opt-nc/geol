@@ -5,11 +5,11 @@ go 1.27.5
 require (
 	charm.land/bubbles/v2 v2.2.2
 	charm.land/bubbletea/v2 v2.4.1
+	charm.land/fang/v2 v2.1.0
 	charm.land/glamour/v2 v2.1.0
 	charm.land/lipgloss/v2 v2.1.1
 	cuelang.org/go v0.18.1
 	github.com/Masterminds/semver/v3 v3.5.0
-	github.com/charmbracelet/fang v1.0.1
 	github.com/charmbracelet/x/term v0.2.2
 	github.com/common-nighthawk/go-figure v0.0.0-20210622060536-734e95fb86be
 	github.com/duckdb/duckdb-go/v2 v2.20001.0
@@ -22,6 +22,7 @@ require (
 )
 
 require (
+	charm.land/tone v0.2.0 // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
 	github.com/apache/arrow-go/v18 v18.9.0 // indirect
 	github.com/aymerick/douceur v0.2.0 // indirect
@@ -30,14 +31,13 @@ require (
 	github.com/charmbracelet/harmonica v0.2.0 // indirect
 	github.com/charmbracelet/ultraviolet v0.0.0-20261216112014-4a8c41abade1 // indirect
 	github.com/charmbracelet/x/ansi v0.12.2 // indirect
-	github.com/charmbracelet/x/exp/charmtone v0.1.1 // indirect
 	github.com/charmbracelet/x/exp/slice v0.1.0 // indirect
 	github.com/charmbracelet/x/termios v0.1.1 // indirect
 	github.com/charmbracelet/x/windows v0.2.2 // indirect
 	github.com/clipperhouse/displaywidth v0.11.0 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/cockroachdb/apd/v3 v3.2.4-0.20261022180432-e9c7a71a8579 // indirect
-	github.com/dlclark/regexp2/v2 v2.16.0 // indirect
+	github.com/dlclark/regexp2/v2 v2.16.1 // indirect
 	github.com/duckdb/duckdb-go-bindings v0.20001.0 // indirect
 	github.com/emicklei/proto v1.14.3 // indirect
 	github.com/go-viper/mapstructure/v2 v2.6.0 // indirect
