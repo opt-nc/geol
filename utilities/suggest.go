@@ -173,3 +173,35 @@ func ProductNotFoundMessage(input string, s []Suggestion) string {
 	}
 	return msg
 }
+
+// SearchProducts ranks products (ids, aliases and labels) against each term and
+// returns the best score per product, highest first. It only lists candidates.
+func SearchProducts(terms []string, products ProductsFile) []Suggestion {
+	best := map[string]float64{}
+	for _, term := range terms {
+		in := normalizeName(term)
+		if in == "" {
+			continue
+		}
+		for name, names := range products.Products {
+			s := max(scoreName(in, normalizeName(name)), scoreName(in, normalizeName(products.ProductLabel(name))))
+			for _, a := range names {
+				s = max(s, scoreName(in, normalizeName(a)))
+			}
+			if s >= suggestThreshold && s > best[name] {
+				best[name] = s
+			}
+		}
+	}
+	res := make([]Suggestion, 0, len(best))
+	for n, s := range best {
+		res = append(res, Suggestion{n, s})
+	}
+	sort.Slice(res, func(i, j int) bool {
+		if res[i].Score != res[j].Score {
+			return res[i].Score > res[j].Score
+		}
+		return res[i].Name < res[j].Name
+	})
+	return res
+}

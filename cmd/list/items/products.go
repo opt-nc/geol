@@ -5,18 +5,22 @@ import (
 	"os"
 	"sort"
 	"strconv"
+	"strings"
 
 	"charm.land/lipgloss/v2"
+	"charm.land/lipgloss/v2/table"
 	"charm.land/lipgloss/v2/tree"
 	"github.com/opt-nc/geol/v2/utilities"
 	"github.com/phuslu/log"
 	"github.com/spf13/cobra"
+	"golang.org/x/term"
 )
 
 var boldStyle = lipgloss.NewStyle().Bold(true)
 
 func init() {
 	ProductsCmd.Flags().Bool("json", false, "Output products and their aliases as JSON")
+	ProductsCmd.Flags().StringArray("search", nil, "Only list products whose id, alias or label is close to the text (repeatable), with a score.")
 	ProductsCmd.Flags().BoolP("tree", "t", false, "List all products including aliases in a tree structure.")
 }
 
@@ -29,6 +33,7 @@ var ProductsCmd = &cobra.Command{
 	Example: `geol list products
 geol list products --json
 geol list products --tree
+geol list products --search "mongodb server" --search temurin --json
 geol l p -t`,
 	Run: func(cmd *cobra.Command, args []string) {
 		// List the cached products
@@ -43,6 +48,11 @@ geol l p -t`,
 		if err != nil {
 			log.Error().Err(err).Msg("Error retrieving products from cache")
 			os.Exit(1)
+		}
+
+		if terms, _ := cmd.Flags().GetStringArray("search"); len(terms) > 0 {
+			printSearch(cmd, products, terms)
+			return
 		}
 
 		treeFlag, _ := cmd.Flags().GetBool("tree")
@@ -113,4 +123,47 @@ geol l p -t`,
 			os.Exit(1)
 		}
 	},
+}
+
+func printSearch(cmd *cobra.Command, products utilities.ProductsFile, terms []string) {
+	type searchEntry struct {
+		Name    string   `json:"name"`
+		Aliases []string `json:"aliases"`
+		Label   string   `json:"label"`
+		Score   float64  `json:"score"`
+	}
+	entries := []searchEntry{}
+	for _, s := range utilities.SearchProducts(terms, products) {
+		aliases := []string{}
+		if a := products.Products[s.Name]; len(a) > 1 {
+			aliases = append(aliases, a[1:]...)
+			sort.Strings(aliases)
+		}
+		entries = append(entries, searchEntry{s.Name, aliases, products.ProductLabel(s.Name), s.Score})
+	}
+	if jsonFlag, _ := cmd.Flags().GetBool("json"); jsonFlag {
+		if err := utilities.PrintJSON(entries); err != nil {
+			log.Error().Err(err).Msg("Error encoding JSON")
+			os.Exit(1)
+		}
+		return
+	}
+	t := table.New().Headers("Software", "Label", "Aliases", "Score")
+	for _, e := range entries {
+		t.Row(e.Name, e.Label, strings.Join(e.Aliases, ", "), fmt.Sprintf("%.2f", e.Score))
+	}
+	if term.IsTerminal(int(os.Stdout.Fd())) {
+		t.Border(lipgloss.RoundedBorder())
+	} else {
+		t.Border(lipgloss.MarkdownBorder())
+	}
+	t.BorderBottom(false)
+	t.BorderTop(false)
+	t.BorderLeft(false)
+	t.BorderRight(false)
+	t.BorderStyle(lipgloss.NewStyle().BorderForeground(lipgloss.Color("63")))
+	t.StyleFunc(func(row, col int) lipgloss.Style {
+		return lipgloss.NewStyle().Foreground(lipgloss.Color("252")).Align(lipgloss.Left).Padding(0, 1)
+	})
+	_, _ = lipgloss.Println(t.Render())
 }
