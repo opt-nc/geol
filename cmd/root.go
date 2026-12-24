@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"os"
 
+	"charm.land/fang/v2"
 	"cuelang.org/go/cue"
 	"cuelang.org/go/cue/cuecontext"
 	"cuelang.org/go/encoding/yaml"
-	"github.com/charmbracelet/fang"
 	"github.com/phuslu/log"
 	"github.com/spf13/cobra"
 
