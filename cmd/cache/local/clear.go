@@ -16,7 +16,7 @@ func init() {
 var ClearCmd = &cobra.Command{
 	Use:     "clear",
 	Aliases: []string{"c"},
-	Short:   "Delete the locally cached products file.",
+	Short:   "Delete the local products cache.",
 	Long: `Removes the local products cache file from the user's config directory.
 
 This command is useful for clearing the cached list of products and their aliases previously downloaded from the endoflife.date API. The cache file is stored in the config directory under geol/products.json. If the file does not exist, a message is displayed.`,

@@ -18,8 +18,8 @@ func init() {
 var ListCmd = &cobra.Command{
 	Use:     "list",
 	Aliases: []string{"l"},
-	Short:   "List products, tags, and categories.",
-	Long:    `Displays the list of items such as products, tags, and categories.`,
+	Short:   "Browse available products, tags, and categories.",
+	Long:    `Browse the names of the products, tags, and categories you can search for.`,
 	Example: `geol list products`,
 	Run: func(cmd *cobra.Command, args []string) {
 		if err := cmd.Help(); err != nil {

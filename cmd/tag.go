@@ -22,8 +22,8 @@ var boldStyle = lipgloss.NewStyle().Bold(true)
 var tagCmd = &cobra.Command{
 	Use:     "tag",
 	Aliases: []string{"t"},
-	Short:   "Display all products associated with a tag.",
-	Long:    `Show all products associated with a given tag. The tag must exist in the cache. Results are displayed in a tree structure.`,
+	Short:   "List the products of a tag.",
+	Long:    `List the products carrying a given tag. The tag must exist in the cache. Results are shown as a tree.`,
 	Example: `geol tag os
 geol tag canonical
 geol tag os --json`,

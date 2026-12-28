@@ -7,7 +7,7 @@ import (
 // ExportCmd represents the export command
 var ExportCmd = &cobra.Command{
 	Use:   "export",
-	Short: "Export data to various formats",
+	Short: "Export products data to a database file",
 	Long: `Export all known products and their end-of-life (EOL) metadata in different file formats.
 By default, this command exports to a DuckDB database (equivalent to 'export duckdb').
 

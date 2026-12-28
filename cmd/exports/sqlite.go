@@ -20,7 +20,7 @@ import (
 // sqliteCmd represents the sqlite command
 var sqliteCmd = &cobra.Command{
 	Use:   "sqlite",
-	Short: "Export data to a SQLite database",
+	Short: "Export products data to a SQLite file",
 	Long: `Export all known products and their end-of-life (EOL) metadata into a SQLite database file.
 This command creates a new SQLite file (default: geol.sqlite) by first generating a DuckDB
 database and then converting it to SQLite format, ensuring compatibility with SQLite tools.

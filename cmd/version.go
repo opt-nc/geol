@@ -14,8 +14,8 @@ import (
 var versionCmd = &cobra.Command{
 	Use:     "version",
 	Aliases: []string{"v"}, // Alias for the command
-	Short:   "Display the application version",
-	Long:    `Display the application version`,
+	Short:   "Show the geol version",
+	Long:    `Print the installed version of geol.`,
 
 	Run: func(cmd *cobra.Command, args []string) {
 		fmt.Println(utilities.Version)

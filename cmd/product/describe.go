@@ -25,8 +25,8 @@ var describeCmd = &cobra.Command{
 	Aliases: []string{"d"},
 	Example: `geol product describe nodejs
 geol product describe nodejs --json`,
-	Short: "Display the product summary",
-	Long:  `Display the description for a single given product. Useful for quickly viewing product summary.`,
+	Short: "Search a product and display its summary",
+	Long:  `Search for a single product and display its description. Useful for quickly viewing product summary.`,
 	Args:  cobra.MaximumNArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
 		if len(args) != 1 {

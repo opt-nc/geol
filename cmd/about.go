@@ -18,7 +18,7 @@ var aboutCmd = &cobra.Command{
 	Use:     "about",
 	Aliases: []string{"a"},
 	Example: `geol about`,
-	Short:   "Information about geol",
+	Short:   "Learn about geol",
 	Long:    `This disruptive innovation CLI (functional scope, stack, Open Source) is the result of a whole process of innovations and context: the end user should be able to learn about it...from the terminal.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		// Define colors using the company's hexadecimal codes

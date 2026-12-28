@@ -15,8 +15,8 @@ import (
 var TagsCmd = &cobra.Command{
 	Use:     "tags",
 	Aliases: []string{"t"},
-	Short:   "List all cached tag names.",
-	Long:    `Displays the list of all tag names currently available in the cache.`,
+	Short:   "List the names of all known tags.",
+	Long:    `Show every tag name available in the cache.`,
 	Example: `geol list tags
 geol list tags --json
 geol l t`,

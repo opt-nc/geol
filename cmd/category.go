@@ -17,8 +17,8 @@ import (
 var categoryCmd = &cobra.Command{
 	Use:     "category",
 	Aliases: []string{"cat"},
-	Short:   "Display all products associated with a category.",
-	Long:    `Show all products associated with a given category. The category must exist in the cache. Results are displayed in a tree structure.`,
+	Short:   "List the products of a category.",
+	Long:    `List the products belonging to a given category. The category must exist in the cache. Results are shown as a tree.`,
 	Example: `geol category os
 geol category cloud
 geol category os --json`,

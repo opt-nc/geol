@@ -29,8 +29,8 @@ func init() {
 var ProductsCmd = &cobra.Command{
 	Use:     "products",
 	Aliases: []string{"p"},
-	Short:   "List all cached product names.",
-	Long:    `Displays the list of all product names currently available on https://endoflife.date.`,
+	Short:   "List the names of all known products.",
+	Long:    `Show every product name available on https://endoflife.date, handy to find the exact name to search for.`,
 	Example: `geol list products
 geol list products --json
 geol list products --tree
