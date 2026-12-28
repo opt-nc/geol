@@ -18,8 +18,8 @@ func init() {
 var ListCmd = &cobra.Command{
 	Use:     "list",
 	Aliases: []string{"l"},
-	Short:   "List cached data.",
-	Long:    `Displays the list of cached data such as products, tags, and categories.`,
+	Short:   "List products, tags, and categories.",
+	Long:    `Displays the list of items such as products, tags, and categories.`,
 	Example: `geol list products`,
 	Run: func(cmd *cobra.Command, args []string) {
 		if err := cmd.Help(); err != nil {
