@@ -25,12 +25,13 @@ func init() {
 var ProductCmd = &cobra.Command{
 	Use:     "product",
 	Aliases: []string{"p"},
-	Short:   "Display the latest version of product(s) and the end of life date.",
-	Long:    "Show the latest version, release date, and end-of-life information for one or more products. Use the `extended` subcommand for more detailed output.",
+	Short:   "Search a product and display its latest version and end of life date.",
+	Long:    "Search for one or more products and show their latest version, release date, and end-of-life information. Use the `extended` subcommand for more detailed output.",
 	Example: `geol product linux ubuntu
 geol product extended golang k8s
 geol product describe nodejs
-geol product mysql --json`,
+geol product mysql --json
+geol product java # Not found? Suggests "oracle-jdk"`,
 	Run: func(cmd *cobra.Command, args []string) {
 		if len(args) == 0 {
 			log.Fatal().Msg("Please specify at least one product")
