@@ -193,7 +193,15 @@ func PrintSuggestionsTable(input string, products ProductsFile, s []Suggestion) 
 		}
 		rows = append(rows, []string{input, x.Name, products.ProductLabel(x.Name), strings.Join(aliases, ", "), fmt.Sprintf("%.2f", x.Score)})
 	}
+	PrintTitle(os.Stderr, "Not found, did you mean?")
 	PrintTable(os.Stderr, []string{"Search", "Software", "Label", "Aliases", "Score"}, rows)
+}
+
+// PrintTitle prints a "## title" heading, styled like the ones of 'geol product extended'.
+func PrintTitle(out *os.File, title string) {
+	_, _ = lipgloss.Fprintln(out, lipgloss.NewStyle().
+		Bold(true).Foreground(lipgloss.Color("#00AFF8")).
+		Render("\n## "+title+"\n"))
 }
 
 // PrintTable renders rows with the shared geol table style: rounded separators on a

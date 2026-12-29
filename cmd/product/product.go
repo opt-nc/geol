@@ -153,6 +153,7 @@ geol product java # Not found? Suggests "oracle-jdk"`,
 		for _, r := range results {
 			rows = append(rows, []string{r.Name, r.ReleaseName, r.ReleaseDate, r.EolFrom})
 		}
+		utilities.PrintTitle(os.Stdout, "Found")
 		utilities.PrintTable(os.Stdout, []string{"Name", "Latest Cycle", "Release Date", "EOL From"}, rows)
 	},
 }
