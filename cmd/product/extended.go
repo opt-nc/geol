@@ -38,8 +38,8 @@ geol product extended quarkus -n 15
 geol product extended quarkus > quarkus-eol.md
 # Export as JSON (use -n 0 for all cycles)
 geol product extended golang --json`,
-	Short: "Display extended release information for specified products (latest 10 versions by default).",
-	Long:  `Retrieve and display detailed release data for one or more products, including cycle, release dates, support periods, and end-of-life information. By default, the latest 10 versions are shown for each product; use --all (or --number 0) to display every version, or --number to display the latest n versions instead. With --json, the "shown" and "total" fields report how many cycles are output out of how many exist (use -n 0 to output all of them). Results are formatted in a styled table for easy reading. Products must exist in the local cache or be available via the API.`,
+	Short: "Search products and display extended release information (latest 10 versions by default).",
+	Long:  `Search for one or more products, then retrieve and display detailed release data for one or more products, including cycle, release dates, support periods, and end-of-life information. By default, the latest 10 versions are shown for each product; use --all (or --number 0) to display every version, or --number to display the latest n versions instead. With --json, the "shown" and "total" fields report how many cycles are output out of how many exist (use -n 0 to output all of them). Results are formatted in a styled table for easy reading. Products must exist in the local cache or be available via the API.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		numberFlag, _ := cmd.Flags().GetInt("number")
 		jsonFlag, _ := cmd.Flags().GetBool("json")
@@ -91,7 +91,7 @@ geol product extended golang --json`,
 				}
 			}
 			if !found {
-				log.Error().Msg(utilities.ProductNotFoundMessage(prod, utilities.SuggestProductsFromCache(prod, products.Products)))
+				utilities.ReportProductNotFound(prod, products, jsonFlag)
 				continue // product not found in cache
 			}
 

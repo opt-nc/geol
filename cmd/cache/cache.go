@@ -10,8 +10,8 @@ import (
 var CacheCmd = &cobra.Command{
 	Use:     "cache",
 	Aliases: []string{"c"},
-	Short:   "Update the local cache",
-	Long:    `The cache command is used to update the local cache in the user's config directory, in 'geol/products.json'. It provides subcommands to refresh, clear, and check the status of the cache.`,
+	Short:   "Manage the local products cache",
+	Long:    `Manage the local products cache stored in the user's config directory ('geol/products.json'), which powers product search and suggestions. Subcommands let you refresh, clear, and check the status of the cache.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		if err := cmd.Help(); err != nil {
 			log.Error().Err(err).Msg("Error displaying help")

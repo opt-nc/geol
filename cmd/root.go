@@ -24,8 +24,8 @@ import (
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
 	Use:   "geol",
-	Short: "Show end-of-life dates for products",
-	Long:  `Efficiently display product end-of-life dates in your terminal using the endoflife.date API.`,
+	Short: "Search products and track their end-of-life dates",
+	Long:  `Search for a product, with suggestions when the name is not exact, and see its versions and end-of-life dates right in your terminal, using the endoflife.date API.`,
 	PersistentPreRun: func(cmd *cobra.Command, args []string) {
 		logLevel, _ := cmd.Flags().GetString("log-level")
 		utilities.InitLogger(logLevel)

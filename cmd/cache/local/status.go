@@ -15,7 +15,7 @@ func init() {
 var StatusCmd = &cobra.Command{
 	Use:     "status",
 	Aliases: []string{"s"},
-	Short:   "Show information about the local products cache file.",
+	Short:   "Show the state of the local products cache.",
 	Long: `Displays the status of the local products cache file stored in the user's config directory.
 
 This command prints the last update date and the number of products currently cached in geol/products.json. It helps verify if the cache is present and up to date.`,

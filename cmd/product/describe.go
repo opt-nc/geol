@@ -25,8 +25,8 @@ var describeCmd = &cobra.Command{
 	Aliases: []string{"d"},
 	Example: `geol product describe nodejs
 geol product describe nodejs --json`,
-	Short: "Display the product summary",
-	Long:  `Display the description for a single given product. Useful for quickly viewing product summary.`,
+	Short: "Search a product and display its summary",
+	Long:  `Search for a single product and display its description. Useful for quickly viewing product summary.`,
 	Args:  cobra.MaximumNArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
 		if len(args) != 1 {
@@ -50,6 +50,8 @@ geol product describe nodejs --json`,
 			os.Exit(1)
 		}
 
+		jsonFlag, _ := cmd.Flags().GetBool("json")
+
 		// Find the main product name (key)
 		var mainName string
 		found := false
@@ -71,7 +73,7 @@ geol product describe nodejs --json`,
 			}
 		}
 		if !found {
-			log.Error().Msg(utilities.ProductNotFoundMessage(prodArg, utilities.SuggestProductsFromCache(prodArg, products.Products)))
+			utilities.ReportProductNotFound(prodArg, products, jsonFlag)
 			os.Exit(1)
 		}
 
@@ -107,7 +109,7 @@ geol product describe nodejs --json`,
 			os.Exit(1)
 		}
 
-		if jsonFlag, _ := cmd.Flags().GetBool("json"); jsonFlag {
+		if jsonFlag {
 			aliases := apiResp.Result.Aliases
 			if aliases == nil {
 				aliases = []string{}

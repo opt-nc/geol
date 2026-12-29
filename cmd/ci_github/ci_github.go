@@ -8,7 +8,7 @@ import (
 var CiGithubCmd = &cobra.Command{
 	Use:     "ci-github",
 	Aliases: []string{"ci-gh"},
-	Short:   "Manage GitHub Actions CI configuration",
+	Short:   "Set up geol in GitHub Actions",
 	Long: `Manage GitHub Actions CI configuration for Geol.
 By default, this command generates a GitHub Actions workflow (equivalent to 'ci-github init').
 

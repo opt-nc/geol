@@ -15,8 +15,8 @@ import (
 var CategoriesCmd = &cobra.Command{
 	Use:     "categories",
 	Aliases: []string{"c"},
-	Short:   "List all cached category names.",
-	Long:    `Displays the list of all category names currently available in the cache.`,
+	Short:   "List the names of all known categories.",
+	Long:    `Show every category name available in the cache.`,
 	Example: `geol list categories
 geol list categories --json
 geol l c`,

@@ -1271,7 +1271,7 @@ func createIndexes(db *sql.DB) error {
 // duckdbCmd represents the duckdb command
 var duckdbCmd = &cobra.Command{
 	Use:   "duckdb",
-	Short: "Export data to a DuckDB database",
+	Short: "Export products data to a DuckDB file",
 	Long: `Export all known products and their end-of-life (EOL) metadata into a DuckDB database file.
 This command creates a new DuckDB file (default: geol.duckdb) and populates it with
 information such as version details, platform info, and comprehensive product lifecycle data.
