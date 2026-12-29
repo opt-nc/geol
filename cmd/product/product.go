@@ -1,15 +1,12 @@
 package product
 
 import (
-	"bytes"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 
-	"charm.land/glamour/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/opt-nc/geol/v2/utilities"
 	"github.com/phuslu/log"
 	"github.com/spf13/cobra"
@@ -73,7 +70,7 @@ geol product java # Not found? Suggests "oracle-jdk"`,
 				}
 			}
 			if !found {
-				log.Error().Msg(utilities.ProductNotFoundMessage(prod, utilities.SuggestProductsFromCache(prod, products.Products)))
+				utilities.ReportProductNotFound(prod, products)
 				continue // product not found in cache
 			}
 
@@ -149,28 +146,13 @@ geol product java # Not found? Suggests "oracle-jdk"`,
 			return
 		}
 
-		// Display markdown table with glamour
 		if len(results) == 0 {
 			log.Fatal().Msg("None of the products were found in the API")
 		}
-		var buf bytes.Buffer
-		// Header
-		buf.WriteString("| **Name** | **Latest Cycle** | **Release Date** | **EOL From** |\n")
-		buf.WriteString("|------|--------------|--------------|----------|\n")
+		rows := make([][]string, 0, len(results))
 		for _, r := range results {
-			name := strings.ReplaceAll(r.Name, "|", "\\|")
-			relName := strings.ReplaceAll(r.ReleaseName, "|", "\\|")
-			relDate := strings.ReplaceAll(r.ReleaseDate, "|", "\\|")
-			relEol := strings.ReplaceAll(r.EolFrom, "|", "\\|")
-			fmt.Fprintf(&buf, "| %s | %s | %s | %s |\n", name, relName, relDate, relEol)
+			rows = append(rows, []string{r.Name, r.ReleaseName, r.ReleaseDate, r.EolFrom})
 		}
-
-		out, err := glamour.RenderWithEnvironmentConfig(buf.String())
-		if err != nil {
-			fmt.Print(buf.String()) // raw fallback
-		} else {
-			// Use lipgloss print to handle NoTTY and color downsampling.
-			_, _ = lipgloss.Print(out)
-		}
+		utilities.PrintTable(os.Stdout, []string{"Name", "Latest Cycle", "Release Date", "EOL From"}, rows)
 	},
 }

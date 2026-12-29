@@ -71,7 +71,7 @@ geol product describe nodejs --json`,
 			}
 		}
 		if !found {
-			log.Error().Msg(utilities.ProductNotFoundMessage(prodArg, utilities.SuggestProductsFromCache(prodArg, products.Products)))
+			utilities.ReportProductNotFound(prodArg, products)
 			os.Exit(1)
 		}
 
