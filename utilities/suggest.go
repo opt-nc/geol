@@ -8,7 +8,11 @@ import (
 	"sort"
 	"strings"
 
+	"charm.land/lipgloss/v2"
+	"charm.land/lipgloss/v2/table"
+	"github.com/phuslu/log"
 	"github.com/xrash/smetrics"
+	"golang.org/x/term"
 )
 
 const (
@@ -174,63 +178,61 @@ func ProductNotFoundMessage(input string, s []Suggestion) string {
 	return msg
 }
 
-// SearchResult is a product found for a search term.
-type SearchResult struct {
-	Name  string
-	Term  string
-	Score float64
+// PrintSuggestionsTable writes the suggested products as a table on stdout, like the
+// results, so that a redirection captures it. Nothing is printed when there is no suggestion.
+func PrintSuggestionsTable(input string, products ProductsFile, s []Suggestion) {
+	if len(s) == 0 {
+		return
+	}
+	rows := make([][]string, 0, len(s))
+	for _, x := range s {
+		aliases := []string{}
+		if a := products.Products[x.Name]; len(a) > 1 {
+			aliases = append(aliases, a[1:]...)
+			sort.Strings(aliases)
+		}
+		rows = append(rows, []string{input, x.Name, products.ProductLabel(x.Name), strings.Join(aliases, ", "), fmt.Sprintf("%.2f", x.Score)})
+	}
+	PrintTitle(os.Stdout, "Not found, did you mean?")
+	PrintTable(os.Stdout, []string{"Search", "Software", "Label", "Aliases", "Score"}, rows)
 }
 
-// SearchProducts ranks products (ids, aliases and labels) against each term and
-// returns, per product, its best score and the term that gave it, highest first.
-// It only lists candidates.
-func SearchProducts(terms []string, products ProductsFile) []SearchResult {
-	best := map[string]SearchResult{}
-	for _, term := range terms {
-		in := normalizeName(term)
-		if in == "" {
-			continue
-		}
-		raw := strings.ToLower(strings.TrimSpace(term))
-		for name, names := range products.Products {
-			label := products.ProductLabel(name)
-			s := max(searchScore(raw, in, name), searchScore(raw, in, label))
-			for _, a := range names {
-				s = max(s, searchScore(raw, in, a))
-			}
-			if s >= suggestThreshold && s > best[name].Score {
-				best[name] = SearchResult{name, term, s}
-			}
-		}
+// PrintTitle prints a "## title" heading, styled like the ones of 'geol product extended'.
+func PrintTitle(out *os.File, title string) {
+	_, _ = lipgloss.Fprintln(out, lipgloss.NewStyle().
+		Bold(true).Foreground(lipgloss.Color("#00AFF8")).
+		Render("\n## "+title+"\n"))
+}
+
+// PrintTable renders rows with the shared geol table style: rounded separators on a
+// terminal, markdown borders otherwise.
+func PrintTable(out *os.File, headers []string, rows [][]string) {
+	t := table.New().Headers(headers...)
+	for _, r := range rows {
+		t.Row(r...)
 	}
-	res := make([]SearchResult, 0, len(best))
-	for _, r := range best {
-		res = append(res, r)
+	if term.IsTerminal(int(out.Fd())) {
+		t.Border(lipgloss.RoundedBorder())
+	} else {
+		t.Border(lipgloss.MarkdownBorder())
 	}
-	sort.Slice(res, func(i, j int) bool {
-		if res[i].Score != res[j].Score {
-			return res[i].Score > res[j].Score
-		}
-		return res[i].Name < res[j].Name
+	t.BorderBottom(false)
+	t.BorderTop(false)
+	t.BorderLeft(false)
+	t.BorderRight(false)
+	t.BorderStyle(lipgloss.NewStyle().BorderForeground(lipgloss.Color("63")))
+	t.StyleFunc(func(row, col int) lipgloss.Style {
+		return lipgloss.NewStyle().Foreground(lipgloss.Color("252")).Align(lipgloss.Left).Padding(0, 1)
 	})
-	return res
+	_, _ = lipgloss.Fprintln(out, t.Render())
 }
 
-// searchScore scores a term against a candidate. A term equal to one word of the
-// candidate, ignoring punctuation ("net" or ".net" in "Microsoft .NET"), is an exact
-// match; other terms are fuzzy-matched, except terms under 3 characters which only match exactly.
-func searchScore(raw, in, candidate string) float64 {
-	for _, w := range strings.Fields(strings.ToLower(candidate)) {
-		if w == raw || normalizeName(w) == in {
-			return 1
-		}
+// ReportProductNotFound logs that a product is unknown and shows the closest products as a
+// table, unless the output is JSON (stdout must stay valid).
+func ReportProductNotFound(input string, products ProductsFile, jsonOutput bool) {
+	log.Error().Msgf("Product %q not found.", input)
+	if jsonOutput {
+		return
 	}
-	c := normalizeName(candidate)
-	if len(in) < 3 {
-		if in == c {
-			return 1
-		}
-		return 0
-	}
-	return scoreName(in, c)
+	PrintSuggestionsTable(input, products, SuggestProductsFromCache(input, products.Products))
 }

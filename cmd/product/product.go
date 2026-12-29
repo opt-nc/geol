@@ -1,15 +1,12 @@
 package product
 
 import (
-	"bytes"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 
-	"charm.land/glamour/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/opt-nc/geol/v2/utilities"
 	"github.com/phuslu/log"
 	"github.com/spf13/cobra"
@@ -25,12 +22,13 @@ func init() {
 var ProductCmd = &cobra.Command{
 	Use:     "product",
 	Aliases: []string{"p"},
-	Short:   "Display the latest version of product(s) and the end of life date.",
-	Long:    "Show the latest version, release date, and end-of-life information for one or more products. Use the `extended` subcommand for more detailed output.",
+	Short:   "Search a product and display its latest version and end of life date.",
+	Long:    "Search for one or more products and show their latest version, release date, and end-of-life information. Use the `extended` subcommand for more detailed output.",
 	Example: `geol product linux ubuntu
 geol product extended golang k8s
 geol product describe nodejs
-geol product mysql --json`,
+geol product mysql --json
+geol product java # Not found? Suggests "oracle-jdk"`,
 	Run: func(cmd *cobra.Command, args []string) {
 		if len(args) == 0 {
 			log.Fatal().Msg("Please specify at least one product")
@@ -50,7 +48,8 @@ geol product mysql --json`,
 
 		jsonFlag, _ := cmd.Flags().GetBool("json")
 		var results []productResult
-		var jsonResults []ProductReleases
+		jsonResults := []ProductReleases{}
+		jsonErrors := []productError{}
 
 		for _, prod := range args {
 			found := false
@@ -72,7 +71,10 @@ geol product mysql --json`,
 				}
 			}
 			if !found {
-				log.Error().Msg(utilities.ProductNotFoundMessage(prod, utilities.SuggestProductsFromCache(prod, products.Products)))
+				utilities.ReportProductNotFound(prod, products, jsonFlag)
+				if jsonFlag {
+					jsonErrors = append(jsonErrors, newProductError(prod, utilities.SuggestProductsFromCache(prod, products.Products)))
+				}
 				continue // product not found in cache
 			}
 
@@ -139,37 +141,23 @@ geol product mysql --json`,
 		}
 
 		if jsonFlag {
+			if err := utilities.PrintJSON(productsOutput{Found: jsonResults, Error: jsonErrors}); err != nil {
+				log.Fatal().Err(err).Msg("Error encoding JSON")
+			}
 			if len(jsonResults) == 0 {
 				log.Fatal().Msg("None of the products were found in the API")
-			}
-			if err := utilities.PrintJSON(jsonResults); err != nil {
-				log.Fatal().Err(err).Msg("Error encoding JSON")
 			}
 			return
 		}
 
-		// Display markdown table with glamour
 		if len(results) == 0 {
 			log.Fatal().Msg("None of the products were found in the API")
 		}
-		var buf bytes.Buffer
-		// Header
-		buf.WriteString("| **Name** | **Latest Cycle** | **Release Date** | **EOL From** |\n")
-		buf.WriteString("|------|--------------|--------------|----------|\n")
+		rows := make([][]string, 0, len(results))
 		for _, r := range results {
-			name := strings.ReplaceAll(r.Name, "|", "\\|")
-			relName := strings.ReplaceAll(r.ReleaseName, "|", "\\|")
-			relDate := strings.ReplaceAll(r.ReleaseDate, "|", "\\|")
-			relEol := strings.ReplaceAll(r.EolFrom, "|", "\\|")
-			fmt.Fprintf(&buf, "| %s | %s | %s | %s |\n", name, relName, relDate, relEol)
+			rows = append(rows, []string{r.Name, r.ReleaseName, r.ReleaseDate, r.EolFrom})
 		}
-
-		out, err := glamour.RenderWithEnvironmentConfig(buf.String())
-		if err != nil {
-			fmt.Print(buf.String()) // raw fallback
-		} else {
-			// Use lipgloss print to handle NoTTY and color downsampling.
-			_, _ = lipgloss.Print(out)
-		}
+		utilities.PrintTitle(os.Stdout, "Found")
+		utilities.PrintTable(os.Stdout, []string{"Name", "Latest Cycle", "Release Date", "EOL From"}, rows)
 	},
 }

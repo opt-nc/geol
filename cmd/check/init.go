@@ -19,7 +19,7 @@ var appID string
 var InitCmd = &cobra.Command{
 	Use:     "init",
 	Aliases: []string{"i"},
-	Short:   "Generate a valid template configuration file for check command",
+	Short:   "Generate a starter stack file for the check command",
 	Long: `The init command generates a default configuration file for the check command.
 Use this command to create a starter YAML file that you can customize for your environment.
 You can specify the output path with the --output flag.
