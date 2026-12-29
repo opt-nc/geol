@@ -48,7 +48,8 @@ geol product java # Not found? Suggests "oracle-jdk"`,
 
 		jsonFlag, _ := cmd.Flags().GetBool("json")
 		var results []productResult
-		var jsonResults []ProductReleases
+		jsonResults := []ProductReleases{}
+		jsonErrors := []productError{}
 
 		for _, prod := range args {
 			found := false
@@ -71,6 +72,9 @@ geol product java # Not found? Suggests "oracle-jdk"`,
 			}
 			if !found {
 				utilities.ReportProductNotFound(prod, products, jsonFlag)
+				if jsonFlag {
+					jsonErrors = append(jsonErrors, newProductError(prod, utilities.SuggestProductsFromCache(prod, products.Products)))
+				}
 				continue // product not found in cache
 			}
 
@@ -137,11 +141,11 @@ geol product java # Not found? Suggests "oracle-jdk"`,
 		}
 
 		if jsonFlag {
+			if err := utilities.PrintJSON(productsOutput{Found: jsonResults, Error: jsonErrors}); err != nil {
+				log.Fatal().Err(err).Msg("Error encoding JSON")
+			}
 			if len(jsonResults) == 0 {
 				log.Fatal().Msg("None of the products were found in the API")
-			}
-			if err := utilities.PrintJSON(jsonResults); err != nil {
-				log.Fatal().Err(err).Msg("Error encoding JSON")
 			}
 			return
 		}
