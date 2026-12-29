@@ -91,7 +91,7 @@ geol product extended golang --json`,
 				}
 			}
 			if !found {
-				utilities.ReportProductNotFound(prod, products)
+				utilities.ReportProductNotFound(prod, products, jsonFlag)
 				continue // product not found in cache
 			}
 

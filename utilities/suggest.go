@@ -178,8 +178,8 @@ func ProductNotFoundMessage(input string, s []Suggestion) string {
 	return msg
 }
 
-// PrintSuggestionsTable writes the suggested products as a table on stderr, so that
-// stdout (tables, JSON) stays clean. Nothing is printed when there is no suggestion.
+// PrintSuggestionsTable writes the suggested products as a table on stdout, like the
+// results, so that a redirection captures it. Nothing is printed when there is no suggestion.
 func PrintSuggestionsTable(input string, products ProductsFile, s []Suggestion) {
 	if len(s) == 0 {
 		return
@@ -193,8 +193,8 @@ func PrintSuggestionsTable(input string, products ProductsFile, s []Suggestion) 
 		}
 		rows = append(rows, []string{input, x.Name, products.ProductLabel(x.Name), strings.Join(aliases, ", "), fmt.Sprintf("%.2f", x.Score)})
 	}
-	PrintTitle(os.Stderr, "Not found, did you mean?")
-	PrintTable(os.Stderr, []string{"Search", "Software", "Label", "Aliases", "Score"}, rows)
+	PrintTitle(os.Stdout, "Not found, did you mean?")
+	PrintTable(os.Stdout, []string{"Search", "Software", "Label", "Aliases", "Score"}, rows)
 }
 
 // PrintTitle prints a "## title" heading, styled like the ones of 'geol product extended'.
@@ -227,8 +227,12 @@ func PrintTable(out *os.File, headers []string, rows [][]string) {
 	_, _ = lipgloss.Fprintln(out, t.Render())
 }
 
-// ReportProductNotFound logs that a product is unknown and shows the closest products as a table.
-func ReportProductNotFound(input string, products ProductsFile) {
+// ReportProductNotFound logs that a product is unknown and shows the closest products as a
+// table, unless the output is JSON (stdout must stay valid).
+func ReportProductNotFound(input string, products ProductsFile, jsonOutput bool) {
 	log.Error().Msgf("Product %q not found.", input)
+	if jsonOutput {
+		return
+	}
 	PrintSuggestionsTable(input, products, SuggestProductsFromCache(input, products.Products))
 }

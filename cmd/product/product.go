@@ -70,7 +70,7 @@ geol product java # Not found? Suggests "oracle-jdk"`,
 				}
 			}
 			if !found {
-				utilities.ReportProductNotFound(prod, products)
+				utilities.ReportProductNotFound(prod, products, jsonFlag)
 				continue // product not found in cache
 			}
 

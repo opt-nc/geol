@@ -50,6 +50,8 @@ geol product describe nodejs --json`,
 			os.Exit(1)
 		}
 
+		jsonFlag, _ := cmd.Flags().GetBool("json")
+
 		// Find the main product name (key)
 		var mainName string
 		found := false
@@ -71,7 +73,7 @@ geol product describe nodejs --json`,
 			}
 		}
 		if !found {
-			utilities.ReportProductNotFound(prodArg, products)
+			utilities.ReportProductNotFound(prodArg, products, jsonFlag)
 			os.Exit(1)
 		}
 
@@ -107,7 +109,7 @@ geol product describe nodejs --json`,
 			os.Exit(1)
 		}
 
-		if jsonFlag, _ := cmd.Flags().GetBool("json"); jsonFlag {
+		if jsonFlag {
 			aliases := apiResp.Result.Aliases
 			if aliases == nil {
 				aliases = []string{}
