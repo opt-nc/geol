@@ -23,11 +23,12 @@
 
 The users of this feature are `geol` contributors and maintainers.
 
-Commands in scope (17):
+Commands in scope (18). The bare `export` and `ci-github` forms are alternative entry points
+of `export duckdb` and `ci-github init`, and are tested with them.
 
 | Group | Commands |
 |-------|----------|
-| Lookup | `list products`, `list categories`, `list tags`, `category`, `tag`, `product describe`, `product extended` |
+| Lookup | `list products`, `list categories`, `list tags`, `category`, `tag`, `product`, `product describe`, `product extended` |
 | End-of-life checks | `check`, `check init`, `ci-github init` |
 | Export | `export sqlite`, `export duckdb` |
 | Cache | `cache status`, `cache refresh`, `cache clear` |
@@ -107,7 +108,7 @@ A contributor verifies cache management and information commands.
 
 ### Functional Requirements
 
-- **FR-001**: Each of the 17 commands MUST have at least one success-case test that runs the
+- **FR-001**: Each of the 18 commands MUST have at least one success-case test that runs the
   command with its arguments, as a user does, and verifies its output, produced files and
   success or failure. Separate tests of internal functions are not required.
 - **FR-002**: Each command that can fail (invalid argument, missing data, unreachable
@@ -136,7 +137,7 @@ A contributor verifies cache management and information commands.
 
 ### Measurable Outcomes
 
-- **SC-001**: 17 of 17 commands have tests, and all of them pass on Linux, macOS and Windows,
+- **SC-001**: 18 of 18 commands have tests, and all of them pass on Linux, macOS and Windows,
   except those skipped with a linked bug report (FR-009).
 - **SC-002**: The whole test suite runs in under 60 seconds on a development machine,
   excluding the first run.
@@ -147,7 +148,7 @@ A contributor verifies cache management and information commands.
 
 ## Assumptions
 
-- "All commands" means the 17 commands above. Automatically generated help and shell
+- "All commands" means the 18 commands above. Automatically generated help and shell
   completion are out of scope.
 - No code coverage percentage is imposed. Coverage targets commands, their options and their
   errors.
