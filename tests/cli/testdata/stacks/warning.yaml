@@ -1,0 +1,12 @@
+app_name: Warn App
+defaults:
+  warn_days: 60
+stack:
+  - name: Node.js
+    version: "20"
+    id_eol: nodejs
+  - name: Node.js next
+    version: "24"
+    id_eol: node
+    warn_days: 800
+    lts_strategy: any

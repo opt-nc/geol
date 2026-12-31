@@ -1,0 +1,7 @@
+{
+  "result": [
+    {"name": "nodejs", "label": "Node.js", "aliases": ["node"]},
+    {"name": "centos", "label": "CentOS", "aliases": []},
+    {"name": "claude", "label": "Anthropic Claude", "aliases": ["anthropic-claude"]}
+  ]
+}

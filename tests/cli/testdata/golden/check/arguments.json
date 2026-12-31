@@ -1,0 +1,50 @@
+{
+  "title": "Application",
+  "warn_days": 30,
+  "score": [
+    {
+      "value": 38,
+      "color": "red",
+      "message": "Critical — 1 of 2 component is past end-of-life",
+      "eol": 1,
+      "warn": 0,
+      "total": 2
+    }
+  ],
+  "summary": {
+    "eol": [
+      "Node.js 18"
+    ],
+    "warn": [],
+    "ok": [
+      "Node.js 24"
+    ],
+    "unknown": []
+  },
+  "software_components": [
+    {
+      "software": "nodejs 18",
+      "label": "Node.js",
+      "version": "18",
+      "eol_date": "2025-04-30",
+      "status": "EOL",
+      "days": "-336",
+      "is_latest": false,
+      "latest_version": "25",
+      "warn_days": 30,
+      "eol_health_score": 0
+    },
+    {
+      "software": "node 24",
+      "label": "Node.js",
+      "version": "24",
+      "eol_date": "2028-04-30",
+      "status": "OK",
+      "days": "760",
+      "is_latest": false,
+      "latest_version": "25",
+      "warn_days": 30,
+      "eol_health_score": 75
+    }
+  ]
+}

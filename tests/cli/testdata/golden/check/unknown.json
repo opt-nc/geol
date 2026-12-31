@@ -1,0 +1,74 @@
+{
+  "title": "Unknown App",
+  "warn_days": 30,
+  "score": [
+    {
+      "value": 0,
+      "color": "red",
+      "message": "Critical — 1 of 1 component is past end-of-life; 2 components could not be checked",
+      "eol": 1,
+      "warn": 0,
+      "total": 1,
+      "unchecked": 2
+    }
+  ],
+  "summary": {
+    "eol": [
+      "CentOS 8"
+    ],
+    "warn": [],
+    "ok": [],
+    "unknown": [
+      "Typo 20",
+      "Node.js 22.1.0"
+    ]
+  },
+  "software_components": [
+    {
+      "software": "CentOS",
+      "label": "CentOS",
+      "version": "8",
+      "eol_date": "2021-12-31",
+      "status": "EOL",
+      "days": "-1552",
+      "is_latest": false,
+      "latest_version": "99",
+      "warn_days": 30,
+      "eol_health_score": 0
+    },
+    {
+      "software": "Typo",
+      "label": "",
+      "version": "20",
+      "eol_date": "",
+      "status": "UNKNOWN",
+      "days": "-",
+      "is_latest": false,
+      "latest_version": "-",
+      "warn_days": 30,
+      "eol_health_score": null,
+      "error": {
+        "type": "product_not_found",
+        "message": "Product \"nodjs\" not found. Did you mean \"nodejs\"?"
+      },
+      "did_you_mean": "nodejs"
+    },
+    {
+      "software": "Node.js",
+      "label": "Node.js",
+      "version": "22.1.0",
+      "eol_date": "",
+      "status": "UNKNOWN",
+      "days": "-",
+      "is_latest": false,
+      "latest_version": "-",
+      "warn_days": 30,
+      "eol_health_score": null,
+      "error": {
+        "type": "version_not_found",
+        "message": "version 22.1.0 not found for nodejs"
+      },
+      "did_you_mean": "22"
+    }
+  ]
+}

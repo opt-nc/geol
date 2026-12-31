@@ -1,0 +1,17 @@
+{
+  "result": {
+    "name": "claude",
+    "aliases": ["anthropic-claude"],
+    "label": "Anthropic Claude",
+    "category": "service",
+    "tags": ["llm", "service"],
+    "versionCommand": null,
+    "identifiers": [],
+    "links": {"html": "https://endoflife.date/claude"},
+    "labels": {"eol": "Deprecated support"},
+    "releases": [
+      {"name": "claude-opus-4-8", "releaseDate": "2026-05-28", "isLts": false, "isEol": false, "eolFrom": "2027-05-28", "latest": null},
+      {"name": "claude-3-opus-20240229", "releaseDate": "2024-03-04", "isLts": false, "eoasFrom": "2025-06-30", "isEol": true, "eolFrom": "2026-01-05", "latest": null}
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+geolVersion: "2"
+# cuelang file : https://github.com/opt-nc/geol/blob/main/geol_stack.cue
+app_name: My Shop
+app_id: myshop
+
+# Optional: values applied to every component
+#defaults:
+#  warn_days: 90 # days before EOL at which a component is reported as WARN (default: 30)
+
+stack:
+  - name: ubuntu
+    version: "26.04"
+    id_eol: ubuntu
+
+  - name: java temurin
+    version: "21"
+    id_eol: eclipse-temurin
+    lts_strategy: any
+    #lts_grace_days: 30 only if the lts_strategy is set to latest, this field is ignored if the lts_strategy is set to any
+
+  - name: quarkus
+    version: "3.17"
+    id_eol: quarkus-framework
+
+  - name: postgresql
+    version: "17"
+    id_eol: psql
+    #warn_days: 180 # per-component override of the WARN threshold (overridden by --warn-days)
+
+  - name: opensearch
+    version: "2"
+    id_eol: opensearch
+
+  - name: maven
+    version: "3.8"
+    id_eol: apache-maven
+
+  # Example: Using the skip field for products you want to ignore completely
+  # The skip field allows you to:
+  # - Keep the product in your inventory for documentation purposes
+  # - Exclude it from EOL checks and reports
+  # See: https://endoflife.date/docs/api/adding-a-new-product
+  - name: non-existent-product
+    version: "1.0"
+    id_eol: non-existent-product
+    skip: true
+
+  # Example: Using manual_eol for products not yet in endoflife.date API
+  # The manual_eol field allows you to:
+  # - Set a custom EOL date for products not available in the API
+  # - Track EOL status in your reports with manual dates
+  # - Get warnings/alerts based on the manual EOL date
+  - name: gcc
+    version: "12"
+    id_eol: gcc
+    manual_eol: "2025-07-11"
+
+  # Example: Using the always-latest flag for products that should always be
+  # on the latest version
+  #
+  # The always-latest field allows you to:
+  # - Mark products that your organization requires to be on the latest version
+  # - Get warnings/alerts when not using the most recent release
+  # - Enforce up-to-date policies for critical components
+  - name: traefik-latest
+    version: "3.2"
+    id_eol: traefik
+    always-latest: true
+

@@ -1,0 +1,16 @@
+app_name: Shop
+stack:
+  - name: Node.js
+    version: "24"
+    id_eol: nodejs
+  - name: CentOS
+    version: "99"
+    id_eol: centos
+  - name: Legacy tool
+    version: "1.0"
+    id_eol: legacy-tool
+    manual_eol: "2999-01-01"
+  - name: Old runtime
+    version: "20"
+    id_eol: nodejs
+    skip: true

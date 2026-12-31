@@ -1,0 +1,8 @@
+app_name: Today
+stack:
+  - name: CentOS ended
+    version: "8"
+    id_eol: centos
+  - name: CentOS future
+    version: "99"
+    id_eol: centos

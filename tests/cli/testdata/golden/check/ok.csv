@@ -1,0 +1,4 @@
+title,software,version,eol_date,status,days,is_latest,latest_version,error_type,did_you_mean
+Shop,Node.js,24,2028-04-30,OK,760,false,25,,
+Shop,CentOS,99,2999-12-31,OK,106751,true,99,,
+Shop,Legacy tool,1.0,2999-01-01,OK,106751,false,-,,

@@ -1,0 +1,7 @@
+{
+  "result": [
+    {"name": "framework", "uri": "https://endoflife.date/api/v1/categories/framework"},
+    {"name": "os", "uri": "https://endoflife.date/api/v1/categories/os"},
+    {"name": "service", "uri": "https://endoflife.date/api/v1/categories/service"}
+  ]
+}

@@ -1,0 +1,132 @@
+== about
+git_version|git_commit|go_version|platform|github_url
+1.2.3|abc1234|go-test|testos/testarch|https://github.com/opt-nc/geol/v2
+== aliases
+id|product_id
+anthropic-claude|claude
+node|nodejs
+== categories
+id|uri
+framework|https://endoflife.date/api/v1/categories/framework
+os|https://endoflife.date/api/v1/categories/os
+service|https://endoflife.date/api/v1/categories/service
+== details
+product_id|release_cycle|is_lts|release_date|latest|latest_release_date|eol_date
+centos|6|0|2011-07-10|6.10|2018-07-03|2020-11-30
+centos|7|0|2014-07-07|7 (2009)|2020-11-12|2024-06-30
+centos|8|0|2019-09-24|8 (2111)|2021-11-16|2021-12-31
+centos|99|0|2020-01-01|99.1|2020-02-01|2999-12-31
+centos|rolling|0|2019-10-01||NULL|NULL
+claude|claude-3-opus-20240229|0|2024-03-04||NULL|2026-01-05
+claude|claude-opus-4-8|0|2026-05-28||NULL|2027-05-28
+nodejs|18|1|2022-04-19|18.20.8|2025-03-27|2025-04-30
+nodejs|20|1|2023-04-18|20.20.2|2026-03-24|2026-04-30
+nodejs|22|1|2024-04-24|22.22.0|2026-01-07|2027-04-30
+nodejs|24|1|2025-05-06|24.24.0|2026-12-09|2028-04-30
+nodejs|25|0|2025-10-15|25.9.0|2026-04-01|2026-06-01
+nodejs|26|1|2026-05-05|26.1.0|2026-05-20|2029-04-30
+== product_identifiers
+product_id|identifier_type|identifier_value
+centos|cpe|cpe:/o:centos:centos
+nodejs|purl|pkg:generic/node
+nodejs|repology|repology:nodejs
+== product_tags
+product_id|tag_id
+centos|discontinued
+centos|linux-distribution
+centos|os
+claude|llm
+claude|service
+nodejs|framework
+nodejs|javascript-runtime
+== products
+id|label|category_id|uri
+centos|CentOS|os|https://endoflife.date/centos
+claude|Anthropic Claude|service|https://endoflife.date/claude
+nodejs|Node.js|framework|https://endoflife.date/nodejs
+== products_descriptions
+product_id|description_md
+centos|
+> [CentOS Linux](https://centos.org/centos-linux/) was a free Linux distribution.
+
+### Version command
+
+You can get the version information by running the following command:
+
+```bash
+cat /etc/redhat-release
+```
+
+### Identifiers
+
+The identifiers are used to uniquely identify the product in various systems. They include:
+- cpe: `cpe:/o:centos:centos`
+
+### iCalendar Feed
+
+The iCalendar feed allows you to stay updated with the latest end-of-life dates for this product.
+
+You can subscribe to the iCalendar feed at `webcal://endoflife.date/calendar/centos.ics`
+
+### JSON Version
+
+A JSON version of this page is available at `https://endoflife.date/api/v1/products/centos`
+claude|
+> [Anthropic Claude](https://platform.claude.com/) is a family of large language models.
+
+### Version command
+
+You can get the version information by running the following command:
+
+```bash
+
+```
+
+**Identifiers:** None
+
+### iCalendar Feed
+
+The iCalendar feed allows you to stay updated with the latest end-of-life dates for this product.
+
+You can subscribe to the iCalendar feed at `webcal://endoflife.date/calendar/claude.ics`
+
+### JSON Version
+
+A JSON version of this page is available at `https://endoflife.date/api/v1/products/claude`
+nodejs|
+> [Node.js](https://nodejs.org/) is an open-source, cross-platform JavaScript runtime environment.
+
+Even-numbered releases move to Long Term Support.
+
+### Version command
+
+You can get the version information by running the following command:
+
+```bash
+node --version
+```
+
+### Identifiers
+
+The identifiers are used to uniquely identify the product in various systems. They include:
+- purl: `pkg:generic/node`
+- repology: `https://repology.org/project/nodejs`
+
+### iCalendar Feed
+
+The iCalendar feed allows you to stay updated with the latest end-of-life dates for this product.
+
+You can subscribe to the iCalendar feed at `webcal://endoflife.date/calendar/nodejs.ics`
+
+### JSON Version
+
+A JSON version of this page is available at `https://endoflife.date/api/v1/products/nodejs`
+== tags
+id|uri|www
+discontinued|https://endoflife.date/api/v1/tags/discontinued|https://endoflife.date/tags/discontinued
+framework|https://endoflife.date/api/v1/tags/framework|https://endoflife.date/tags/framework
+javascript-runtime|https://endoflife.date/api/v1/tags/javascript-runtime|https://endoflife.date/tags/javascript-runtime
+linux-distribution|https://endoflife.date/api/v1/tags/linux-distribution|https://endoflife.date/tags/linux-distribution
+llm|https://endoflife.date/api/v1/tags/llm|https://endoflife.date/tags/llm
+os|https://endoflife.date/api/v1/tags/os|https://endoflife.date/tags/os
+service|https://endoflife.date/api/v1/tags/service|https://endoflife.date/tags/service

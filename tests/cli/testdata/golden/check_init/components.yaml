@@ -1,0 +1,9 @@
+geolVersion: "2"
+app_name: Application
+stack:
+    - name: nodejs 24
+      version: "24"
+      id_eol: nodejs
+    - name: centos 99
+      version: "99"
+      id_eol: centos

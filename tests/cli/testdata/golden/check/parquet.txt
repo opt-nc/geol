@@ -1,0 +1,4 @@
+title|software|version|eol_date|status|days|is_latest|latest_version|error_type|did_you_mean
+Unknown App|CentOS|8|2021-12-31 00:00:00|EOL|-1552|false|99|NULL|NULL
+Unknown App|Node.js|22.1.0|NULL|UNKNOWN|NULL|false|-|version_not_found|22
+Unknown App|Typo|20|NULL|UNKNOWN|NULL|false|-|product_not_found|nodejs

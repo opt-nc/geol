@@ -50,6 +50,8 @@ manpages/
 *.duckdb
 *.sqlite
 geol-build/
+# SQLite extension cached by the command tests
+tests/cli/.duckdb-cache/
 
 .task/
 

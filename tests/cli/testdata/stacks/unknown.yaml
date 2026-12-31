@@ -1,0 +1,11 @@
+app_name: Unknown App
+stack:
+  - name: Typo
+    version: "20"
+    id_eol: nodjs
+  - name: Node.js
+    version: "22.1.0"
+    id_eol: nodejs
+  - name: CentOS
+    version: "8"
+    id_eol: centos

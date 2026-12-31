@@ -1,0 +1,9 @@
+{
+  "discontinued": "https://endoflife.date/api/v1/tags/discontinued",
+  "framework": "https://endoflife.date/api/v1/tags/framework",
+  "javascript-runtime": "https://endoflife.date/api/v1/tags/javascript-runtime",
+  "linux-distribution": "https://endoflife.date/api/v1/tags/linux-distribution",
+  "llm": "https://endoflife.date/api/v1/tags/llm",
+  "os": "https://endoflife.date/api/v1/tags/os",
+  "service": "https://endoflife.date/api/v1/tags/service"
+}
