@@ -1,0 +1,5 @@
+app_name: Incomplete
+stack:
+  - name: Node.js
+    id_eol: nodejs
+  - version: "8"

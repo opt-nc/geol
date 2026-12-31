@@ -1,0 +1,20 @@
+{
+  "products": {
+    "centos": [
+      "centos"
+    ],
+    "claude": [
+      "claude",
+      "anthropic-claude"
+    ],
+    "nodejs": [
+      "nodejs",
+      "node"
+    ]
+  },
+  "labels": {
+    "centos": "CentOS",
+    "claude": "Anthropic Claude",
+    "nodejs": "Node.js"
+  }
+}

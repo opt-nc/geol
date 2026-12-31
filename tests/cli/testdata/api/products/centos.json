@@ -1,0 +1,22 @@
+{
+  "result": {
+    "name": "centos",
+    "aliases": [],
+    "label": "CentOS",
+    "category": "os",
+    "tags": ["discontinued", "linux-distribution", "os"],
+    "versionCommand": "cat /etc/redhat-release",
+    "identifiers": [
+      {"type": "cpe", "id": "cpe:/o:centos:centos"}
+    ],
+    "links": {"html": "https://endoflife.date/centos"},
+    "labels": {"eol": "Security Support"},
+    "releases": [
+      {"name": "99", "releaseDate": "2020-01-01", "isLts": false, "isEol": false, "eolFrom": "2999-12-31", "latest": {"name": "99.1", "date": "2020-02-01"}},
+      {"name": "rolling", "releaseDate": "2019-10-01", "isLts": false, "isEol": false, "eolFrom": null, "latest": null},
+      {"name": "8", "releaseDate": "2019-09-24", "isLts": false, "eoasFrom": "2021-12-31", "isEol": true, "eolFrom": "2021-12-31", "latest": {"name": "8 (2111)", "date": "2021-11-16"}},
+      {"name": "7", "releaseDate": "2014-07-07", "isLts": false, "eoasFrom": "2020-08-06", "isEol": true, "eolFrom": "2024-06-30", "latest": {"name": "7 (2009)", "date": "2020-11-12"}},
+      {"name": "6", "releaseDate": "2011-07-10", "isLts": false, "eoasFrom": "2017-05-10", "isEol": true, "eolFrom": "2020-11-30", "latest": {"name": "6.10", "date": "2018-07-03"}}
+    ]
+  }
+}

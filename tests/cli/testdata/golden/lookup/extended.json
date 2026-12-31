@@ -1,0 +1,33 @@
+[
+  {
+    "name": "centos",
+    "shown": 3,
+    "total": 5,
+    "releases": [
+      {
+        "cycle": "99",
+        "releaseDate": "2020-01-01",
+        "latest": "99.1",
+        "latestReleaseDate": "2020-02-01",
+        "eolFrom": "2999-12-31",
+        "isLts": false
+      },
+      {
+        "cycle": "rolling",
+        "releaseDate": "2019-10-01",
+        "latest": "",
+        "latestReleaseDate": "",
+        "eolFrom": "",
+        "isLts": false
+      },
+      {
+        "cycle": "8",
+        "releaseDate": "2019-09-24",
+        "latest": "8 (2111)",
+        "latestReleaseDate": "2021-11-16",
+        "eolFrom": "2021-12-31",
+        "isLts": false
+      }
+    ]
+  }
+]

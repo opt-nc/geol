@@ -28,31 +28,31 @@ feature.
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Create `.gitattributes` forcing LF line endings for `tests/cli/testdata/**`,
+- [X] T001 [P] Create `.gitattributes` forcing LF line endings for `tests/cli/testdata/**`,
   and verify no existing tracked file is renormalized (`git status`)
-- [ ] T002 [P] Add `tests/cli/.duckdb-cache/` to `.gitignore`, and make sure the existing
+- [X] T002 [P] Add `tests/cli/.duckdb-cache/` to `.gitignore`, and make sure the existing
   `*.duckdb` and `*.sqlite` patterns hide no file under `tests/cli/testdata/`
 
 ## Phase 2: Foundational (blocks all user stories)
 
 **Purpose**: Shared runner, isolation and reference data.
 
-- [ ] T003 Create `tests/cli/harness_test.go` (package `cli_test`) with the runner from
+- [X] T003 Create `tests/cli/harness_test.go` (package `cli_test`) with the runner from
   research.md §1: `TestMain` detects a marker environment variable, sets the
   `utilities.Version`, `Commit`, `Date`, `BuiltBy`, `GoVersion`, `PlatformOs` and
   `PlatformArch` variables to fixed values (see `main.go`), sets `os.Args` and calls
   `cmd.Execute()`. The run helper takes `data-model.md` `Command case.args` and
   `Command case.setup`, and returns `Command case.exit code`, `Command case.stdout / stderr`.
   Declare the `-update` flag
-- [ ] T004 In `tests/cli/harness_test.go`, add isolation per research.md §4 and spec FR-005:
+- [X] T004 In `tests/cli/harness_test.go`, add isolation per research.md §4 and spec FR-005:
   temporary home and working directory, a child environment built from scratch with
   `GLAMOUR_STYLE=notty`, and a helper returning the `geol` configuration directory for
   Linux, macOS and Windows
-- [ ] T005 In `tests/cli/harness_test.go`, replace `http.DefaultTransport` in the child with
+- [X] T005 In `tests/cli/harness_test.go`, replace `http.DefaultTransport` in the child with
   one serving `tests/cli/testdata/api/`, where any unlisted URL returns an error. Support
   per-case route overrides: 404, 500, invalid JSON, empty result list, connection error
   (`data-model.md` `Reference dataset` rules)
-- [ ] T006 [P] Create `tests/cli/testdata/api/` responses for every URL requested in
+- [X] T006 [P] Create `tests/cli/testdata/api/` responses for every URL requested in
   `cmd/` and `utilities/` (products, one product, one release, categories, tags, one
   category, one tag, GitHub latest release, raw product Markdown), trimmed from real
   responses with source URL and capture date in `tests/cli/testdata/api/README.md`. Satisfy
@@ -60,17 +60,17 @@ feature.
   `Reference dataset.Tags, categories`, `Reference dataset.Markdown pages` and
   `Reference dataset.GitHub release`, including the 2999 releases and a product for
   `product extended` whose dates are only long past, in 2999 or absent
-- [ ] T007 In `tests/cli/harness_test.go`, add the comparison helpers: golden file match with
+- [X] T007 In `tests/cli/harness_test.go`, add the comparison helpers: golden file match with
   `-update`, normalization limited to line endings, path separators and configuration
   directory, exclusion of values that vary between runs (creation dates, durations, cache
   modification time) (spec FR-010), same-line assertion for decorated output, and checks on
   `data-model.md` `Command case.files` (created, unchanged, removed). Failures name
   `Command case.name`
-- [ ] T008 In `tests/cli/harness_test.go`, add cache seeding for `data-model.md`
+- [X] T008 In `tests/cli/harness_test.go`, add cache seeding for `data-model.md`
   `Cache states.missing`, `Cache states.fresh`, `Cache states.stale` and
   `Cache states.corrupted`; build fresh files by running `cache refresh` against the fake
   source
-- [ ] T009 Validate the foundation with temporary cases in `tests/cli/harness_test.go`
+- [X] T009 Validate the foundation with temporary cases in `tests/cli/harness_test.go`
   (a successful command, a failing command, an unlisted URL), run `go test ./tests/cli`,
   confirm your own `geol` configuration directory is unchanged, then remove the temporary
   cases
@@ -84,22 +84,22 @@ feature.
 **Independent Test**: `go test ./tests/cli -run 'TestCheck|TestCiGithubInit'` passes, and a
 temporary change to a status, exit code or generated file makes it fail.
 
-- [ ] T010 [P] [US1] Create input stacks in `tests/cli/testdata/stacks/`: all OK, warning,
+- [X] T010 [P] [US1] Create input stacks in `tests/cli/testdata/stacks/`: all OK, warning,
   end-of-life with strict, unknown product, invalid YAML, missing keys, and far past/2999
   releases for the case without `--date`
-- [ ] T011 [US1] Write `TestCheck` success and option cases in `tests/cli/check_test.go`,
+- [X] T011 [US1] Write `TestCheck` success and option cases in `tests/cli/check_test.go`,
   with golden files in `tests/cli/testdata/golden/check/`; read Parquet back and compare
   rows; the case without `--date` checks statuses only (spec FR-006)
-- [ ] T012 [US1] Add the `TestCheck` error and exit-code cases (codes 1 and 2) to
+- [X] T012 [US1] Add the `TestCheck` error and exit-code cases (codes 1 and 2) to
   `tests/cli/check_test.go`
-- [ ] T013 [US1] Write `TestCheckInit` in `tests/cli/check_test.go` with golden files in
+- [X] T013 [US1] Write `TestCheckInit` in `tests/cli/check_test.go` with golden files in
   `tests/cli/testdata/golden/check_init/`; include a success case with `<id>@<version>`
   arguments and an error case with a malformed one; the unwritable destination is a path
   inside a regular file
-- [ ] T014 [US1] Write `TestCiGithubInit` in `tests/cli/check_test.go`, covering both
+- [X] T014 [US1] Write `TestCiGithubInit` in `tests/cli/check_test.go`, covering both
   `ci-github init` and `ci-github`, with golden files in
   `tests/cli/testdata/golden/ci_github/`
-- [ ] T015 [US1] Run the independent test; temporarily change a `check` status label in
+- [X] T015 [US1] Run the independent test; temporarily change a `check` status label in
   `cmd/check/check.go`, confirm `TestCheck` fails and names the case, then revert and
   confirm `git diff cmd/` is empty
 
@@ -112,27 +112,27 @@ temporary change to a status, exit code or generated file makes it fail.
 **Independent Test**:
 `go test ./tests/cli -run 'TestList|TestCategory|TestTag|TestProduct|TestExport'` passes.
 
-- [ ] T016 [P] [US2] Write `TestListProducts` in `tests/cli/lookup_test.go`, including the
+- [X] T016 [P] [US2] Write `TestListProducts` in `tests/cli/lookup_test.go`, including the
   missing, stale and corrupted cache cases, with golden files in
   `tests/cli/testdata/golden/lookup/`
-- [ ] T017 [US2] Write `TestListCategories` and `TestListTags` in
+- [X] T017 [US2] Write `TestListCategories` and `TestListTags` in
   `tests/cli/lookup_test.go`
-- [ ] T018 [US2] Write `TestCategory` and `TestTag` in `tests/cli/lookup_test.go`
-- [ ] T019 [US2] Write `TestProduct` in `tests/cli/lookup_test.go`
-- [ ] T020 [US2] Write `TestProductDescribe` in `tests/cli/lookup_test.go`
-- [ ] T021 [US2] Write `TestProductExtended` in `tests/cli/lookup_test.go`, including the
+- [X] T018 [US2] Write `TestCategory` and `TestTag` in `tests/cli/lookup_test.go`
+- [X] T019 [US2] Write `TestProduct` in `tests/cli/lookup_test.go`
+- [X] T020 [US2] Write `TestProductDescribe` in `tests/cli/lookup_test.go`
+- [X] T021 [US2] Write `TestProductExtended` in `tests/cli/lookup_test.go`, including the
   `--all` with `--number` rejection; use only products whose dates cannot change state over
   time (`data-model.md` `Reference dataset` rules)
-- [ ] T022 [P] [US2] Write `TestExportDuckdb` in `tests/cli/export_test.go`, covering both
+- [X] T022 [P] [US2] Write `TestExportDuckdb` in `tests/cli/export_test.go`, covering both
   `export` and `export duckdb`; compare tables, columns and rows ignoring order, excluding
   creation dates and durations
-- [ ] T023 [US2] In `tests/cli/harness_test.go`, add the DuckDB SQLite extension setup from
+- [X] T023 [US2] In `tests/cli/harness_test.go`, add the DuckDB SQLite extension setup from
   research.md §3: install once into `tests/cli/.duckdb-cache/`, copy into the test home
   under `.duckdb/extensions/`, and fail with a clear message if the first install has no
   network
-- [ ] T024 [US2] Write `TestExportSqlite` in `tests/cli/export_test.go` (depends on T023),
+- [X] T024 [US2] Write `TestExportSqlite` in `tests/cli/export_test.go` (depends on T023),
   comparing content as in T022
-- [ ] T025 [US2] Run the independent test on `tests/cli/lookup_test.go` and
+- [X] T025 [US2] Run the independent test on `tests/cli/lookup_test.go` and
   `tests/cli/export_test.go`
 
 **Checkpoint**: User Stories 1 and 2 pass independently.
@@ -143,28 +143,28 @@ temporary change to a status, exit code or generated file makes it fail.
 
 **Independent Test**: `go test ./tests/cli -run 'TestCache|TestAbout|TestVersion'` passes.
 
-- [ ] T026 [P] [US3] Write `TestCacheStatus`, `TestCacheRefresh` and `TestCacheClear` in
+- [X] T026 [P] [US3] Write `TestCacheStatus`, `TestCacheRefresh` and `TestCacheClear` in
   `tests/cli/cache_test.go`; cover the global `--log-level` flag once in `TestCacheStatus`
-- [ ] T027 [P] [US3] Write `TestAbout` and `TestVersion` in `tests/cli/info_test.go`; for
+- [X] T027 [P] [US3] Write `TestAbout` and `TestVersion` in `tests/cli/info_test.go`; for
   `version`, assert only the printed version number
-- [ ] T028 [US3] Run the independent test on `tests/cli/cache_test.go` and
+- [X] T028 [US3] Run the independent test on `tests/cli/cache_test.go` and
   `tests/cli/info_test.go`
 
 **Checkpoint**: All 18 commands have tests.
 
 ## Phase 6: Polish and cross-cutting concerns
 
-- [ ] T029 [P] Create `.github/workflows/test.yml`: on pull requests, Linux, macOS and
+- [X] T029 [P] Create `.github/workflows/test.yml`: on pull requests, Linux, macOS and
   Windows matrix, `CGO_ENABLED=1`, `go-version-file: go.mod`, actions pinned by commit SHA
   as in the other workflows, cache for `tests/cli/.duckdb-cache/`, run
   `go test -shuffle=on ./tests/cli`
-- [ ] T030 [P] Document the three commands of the run contract, the first-run network need
+- [X] T030 [P] Document the three commands of the run contract, the first-run network need
   and golden file updates in `CONTRIBUTING.md`
-- [ ] T031 Compare the flags declared in `cmd/` and the contract rows with the cases in
+- [X] T031 Compare the flags declared in `cmd/` and the contract rows with the cases in
   `tests/cli/`: every command-specific flag and every mutually exclusive group is covered
   (spec FR-003)
-- [ ] T032 Run `gofmt -l tests/` and `golangci-lint run ./tests/...`; fix findings
-- [ ] T033 Run the [quickstart.md](./quickstart.md) scenarios: 18 commands, under 60 s,
+- [X] T032 Run `gofmt -l tests/` and `golangci-lint run ./tests/...`; fix findings
+- [X] T033 Run the [quickstart.md](./quickstart.md) scenarios: 18 commands, under 60 s,
   10 shuffled runs without network with identical results, configuration directory,
   `~/.duckdb` and working tree unchanged. Report any scenario that cannot be run on this
   machine

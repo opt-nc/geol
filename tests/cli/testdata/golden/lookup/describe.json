@@ -1,0 +1,18 @@
+{
+  "name": "nodejs",
+  "aliases": [
+    "node"
+  ],
+  "versionCommand": "node --version",
+  "identifiers": [
+    {
+      "type": "purl",
+      "id": "pkg:generic/node"
+    },
+    {
+      "type": "repology",
+      "id": "nodejs"
+    }
+  ],
+  "description": "\n\u003e [Node.js](https://nodejs.org/) is an open-source, cross-platform JavaScript runtime environment.\n\nEven-numbered releases move to Long Term Support.\n\n### Version command\n\nYou can get the version information by running the following command:\n\n```bash\nnode --version\n```\n\n### Identifiers\n\nThe identifiers are used to uniquely identify the product in various systems. They include:\n- purl: `pkg:generic/node`\n- repology: `https://repology.org/project/nodejs`\n\n### iCalendar Feed\n\nThe iCalendar feed allows you to stay updated with the latest end-of-life dates for this product.\n\nYou can subscribe to the iCalendar feed at `webcal://endoflife.date/calendar/nodejs.ics`\n\n### JSON Version\n\nA JSON version of this page is available at `https://endoflife.date/api/v1/products/nodejs`"
+}

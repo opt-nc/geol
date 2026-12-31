@@ -149,6 +149,9 @@ A contributor verifies cache management and information commands.
   skipped only on the affected systems, with a link to the bug report. The test author
   opens that report as a GitHub issue in `opt-nc/geol`, giving the command, the affected
   system and reproduction steps; the skip message shows the issue link and the system.
+  Known exception (maintainer decision, no issue filed yet): `geol check` documents exit
+  code 1 for `--strict` violations and file-level errors but exits with 255. Tests expect
+  the current 255 and are not skipped.
 - **FR-010**: Tests MUST compare machine-readable output and generated files exactly with a
   reference. Database and Parquet files are compared by content (tables, columns and rows,
   ignoring row order). Values that change on each run, such as creation dates and durations,

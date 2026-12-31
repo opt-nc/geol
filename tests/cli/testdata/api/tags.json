@@ -1,0 +1,11 @@
+{
+  "result": [
+    {"name": "discontinued", "uri": "https://endoflife.date/api/v1/tags/discontinued"},
+    {"name": "framework", "uri": "https://endoflife.date/api/v1/tags/framework"},
+    {"name": "javascript-runtime", "uri": "https://endoflife.date/api/v1/tags/javascript-runtime"},
+    {"name": "linux-distribution", "uri": "https://endoflife.date/api/v1/tags/linux-distribution"},
+    {"name": "llm", "uri": "https://endoflife.date/api/v1/tags/llm"},
+    {"name": "os", "uri": "https://endoflife.date/api/v1/tags/os"},
+    {"name": "service", "uri": "https://endoflife.date/api/v1/tags/service"}
+  ]
+}

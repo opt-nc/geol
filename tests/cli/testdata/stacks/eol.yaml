@@ -1,0 +1,8 @@
+app_name: Old App
+stack:
+  - name: Node.js
+    version: "18"
+    id_eol: nodejs
+  - name: CentOS
+    version: "99"
+    id_eol: centos

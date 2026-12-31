@@ -1,0 +1,24 @@
+{
+  "result": {
+    "name": "nodejs",
+    "aliases": ["node"],
+    "label": "Node.js",
+    "category": "framework",
+    "tags": ["framework", "javascript-runtime"],
+    "versionCommand": "node --version",
+    "identifiers": [
+      {"type": "purl", "id": "pkg:generic/node"},
+      {"type": "repology", "id": "nodejs"}
+    ],
+    "links": {"html": "https://endoflife.date/nodejs"},
+    "labels": {"eol": "Security Support"},
+    "releases": [
+      {"name": "26", "releaseDate": "2026-05-05", "isLts": true, "eoasFrom": "2027-10-27", "isEol": false, "eolFrom": "2029-04-30", "latest": {"name": "26.1.0", "date": "2026-05-20"}},
+      {"name": "25", "releaseDate": "2025-10-15", "isLts": false, "eoasFrom": "2026-04-01", "isEol": false, "eolFrom": "2026-06-01", "latest": {"name": "25.9.0", "date": "2026-04-01"}},
+      {"name": "24", "releaseDate": "2025-05-06", "isLts": true, "eoasFrom": "2026-10-20", "isEol": false, "eolFrom": "2028-04-30", "latest": {"name": "24.24.0", "date": "2026-12-09"}},
+      {"name": "22", "releaseDate": "2024-04-24", "isLts": true, "eoasFrom": "2025-10-21", "isEol": false, "eolFrom": "2027-04-30", "latest": {"name": "22.22.0", "date": "2026-01-07"}},
+      {"name": "20", "releaseDate": "2023-04-18", "isLts": true, "eoasFrom": "2024-10-22", "isEol": true, "eolFrom": "2026-04-30", "latest": {"name": "20.20.2", "date": "2026-03-24"}},
+      {"name": "18", "releaseDate": "2022-04-19", "isLts": true, "eoasFrom": "2023-10-18", "isEol": true, "eolFrom": "2025-04-30", "latest": {"name": "18.20.8", "date": "2025-03-27"}}
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+[
+  {
+    "name": "nodejs",
+    "label": "Node.js",
+    "aliases": [
+      "node"
+    ],
+    "category": "framework",
+    "tags": [
+      "framework",
+      "javascript-runtime"
+    ],
+    "uri": "https://endoflife.date/api/v1/products/nodejs"
+  }
+]

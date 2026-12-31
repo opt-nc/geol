@@ -1,0 +1,6 @@
+geolVersion: "2"
+app_name: My Shop
+stack:
+    - name: nodejs 24
+      version: "24"
+      id_eol: nodejs

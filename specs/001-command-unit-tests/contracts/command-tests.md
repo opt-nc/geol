@@ -10,7 +10,7 @@ components and rejects malformed ones.
 
 | Command | Success and options | Errors and edges |
 |---------|---------------------|------------------|
-| `check` | stack file, arguments, `--file`, `--app-name`, `--json`, `--csv`, `--parquet`, `--markdown`, `--date`, without `--date`, `--warn-days`, `--strict` | missing file, invalid YAML, missing keys, args with `--file`, two output formats together, bad date, negative warn days, unknown product (exit 2), strict violation (exit 1) |
+| `check` | stack file, arguments, `--file`, `--app-name`, `--json`, `--csv`, `--parquet`, `--markdown`, `--date`, without `--date`, `--warn-days`, `--strict` | missing file, invalid YAML, missing keys, args with `--file`, two output formats together, bad date, negative warn days, unknown product (exit 2), strict violation (exit 255, see spec FR-009) |
 | `check init` | default, `--output`, `--app-name`, `--app-id`, `--force`, `<id>@<version>` arguments | file exists, unwritable path, malformed argument |
 | `ci-github init` (and `ci-github`) | default, `--output`, `--force` | file exists, unwritable path |
 | `list products` | default, `--json`, `--tree` | source unreachable, empty list, cache missing, stale, corrupted |

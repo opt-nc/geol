@@ -1,0 +1,50 @@
+{
+  "title": "Warn App",
+  "warn_days": 60,
+  "score": [
+    {
+      "value": 53,
+      "color": "orange",
+      "message": "Needs Attention — 2 of 2 components reach end-of-life soon",
+      "eol": 0,
+      "warn": 2,
+      "total": 2
+    }
+  ],
+  "summary": {
+    "eol": [],
+    "warn": [
+      "Node.js 20",
+      "Node.js 24"
+    ],
+    "ok": [],
+    "unknown": []
+  },
+  "software_components": [
+    {
+      "software": "Node.js",
+      "label": "Node.js",
+      "version": "20",
+      "eol_date": "2026-04-30",
+      "status": "WARN",
+      "days": "29",
+      "is_latest": false,
+      "latest_version": "25",
+      "warn_days": 60,
+      "eol_health_score": 30
+    },
+    {
+      "software": "Node.js next",
+      "label": "Node.js",
+      "version": "24",
+      "eol_date": "2028-04-30",
+      "status": "WARN",
+      "days": "760",
+      "is_latest": false,
+      "latest_version": "25",
+      "lts_strategy": "any",
+      "warn_days": 800,
+      "eol_health_score": 75
+    }
+  ]
+}

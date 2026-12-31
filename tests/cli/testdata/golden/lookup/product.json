@@ -1,0 +1,46 @@
+{
+  "found": [
+    {
+      "name": "nodejs",
+      "shown": 1,
+      "total": 6,
+      "releases": [
+        {
+          "cycle": "26",
+          "releaseDate": "2026-05-05",
+          "latest": "26.1.0",
+          "latestReleaseDate": "2026-05-20",
+          "eolFrom": "2029-04-30",
+          "isLts": true
+        }
+      ]
+    },
+    {
+      "name": "centos",
+      "shown": 1,
+      "total": 5,
+      "releases": [
+        {
+          "cycle": "99",
+          "releaseDate": "2020-01-01",
+          "latest": "99.1",
+          "latestReleaseDate": "2020-02-01",
+          "eolFrom": "2999-12-31",
+          "isLts": false
+        }
+      ]
+    }
+  ],
+  "error": [
+    {
+      "search": "nope",
+      "error": "product_not_found",
+      "did_you_mean": [
+        {
+          "name": "nodejs",
+          "score": 0.87
+        }
+      ]
+    }
+  ]
+}

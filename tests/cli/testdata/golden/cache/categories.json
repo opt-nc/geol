@@ -1,0 +1,5 @@
+{
+  "framework": "https://endoflife.date/api/v1/categories/framework",
+  "os": "https://endoflife.date/api/v1/categories/os",
+  "service": "https://endoflife.date/api/v1/categories/service"
+}

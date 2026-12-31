@@ -1,0 +1,62 @@
+{
+  "title": "Shop",
+  "warn_days": 30,
+  "score": [
+    {
+      "value": 92,
+      "color": "green",
+      "message": "Healthy — Some software components are behind the latest version",
+      "eol": 0,
+      "warn": 0,
+      "total": 3
+    }
+  ],
+  "summary": {
+    "eol": [],
+    "warn": [],
+    "ok": [
+      "Node.js 24",
+      "CentOS 99",
+      "Legacy tool 1.0"
+    ],
+    "unknown": []
+  },
+  "software_components": [
+    {
+      "software": "Node.js",
+      "label": "Node.js",
+      "version": "24",
+      "eol_date": "2028-04-30",
+      "status": "OK",
+      "days": "760",
+      "is_latest": false,
+      "latest_version": "25",
+      "warn_days": 30,
+      "eol_health_score": 75
+    },
+    {
+      "software": "CentOS",
+      "label": "CentOS",
+      "version": "99",
+      "eol_date": "2999-12-31",
+      "status": "OK",
+      "days": "106751",
+      "is_latest": true,
+      "latest_version": "99",
+      "warn_days": 30,
+      "eol_health_score": 100
+    },
+    {
+      "software": "Legacy tool",
+      "label": "",
+      "version": "1.0",
+      "eol_date": "2999-01-01",
+      "status": "OK",
+      "days": "106751",
+      "is_latest": false,
+      "latest_version": "-",
+      "warn_days": 30,
+      "eol_health_score": 100
+    }
+  ]
+}
