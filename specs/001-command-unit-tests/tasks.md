@@ -58,10 +58,12 @@ feature.
   responses with source URL and capture date in `tests/cli/testdata/api/README.md`. Satisfy
   `data-model.md` `Reference dataset.Products`, `Reference dataset.Releases`,
   `Reference dataset.Tags, categories`, `Reference dataset.Markdown pages` and
-  `Reference dataset.GitHub release`, including the 2999 releases
+  `Reference dataset.GitHub release`, including the 2999 releases and a product for
+  `product extended` whose dates are only long past, in 2999 or absent
 - [ ] T007 In `tests/cli/harness_test.go`, add the comparison helpers: golden file match with
   `-update`, normalization limited to line endings, path separators and configuration
-  directory (spec FR-010), same-line assertion for decorated output, and checks on
+  directory, exclusion of values that vary between runs (creation dates, durations, cache
+  modification time) (spec FR-010), same-line assertion for decorated output, and checks on
   `data-model.md` `Command case.files` (created, unchanged, removed). Failures name
   `Command case.name`
 - [ ] T008 In `tests/cli/harness_test.go`, add cache seeding for `data-model.md`
@@ -91,8 +93,9 @@ temporary change to a status, exit code or generated file makes it fail.
 - [ ] T012 [US1] Add the `TestCheck` error and exit-code cases (codes 1 and 2) to
   `tests/cli/check_test.go`
 - [ ] T013 [US1] Write `TestCheckInit` in `tests/cli/check_test.go` with golden files in
-  `tests/cli/testdata/golden/check_init/`; the unwritable destination is a path inside a
-  regular file
+  `tests/cli/testdata/golden/check_init/`; include a success case with `<id>@<version>`
+  arguments and an error case with a malformed one; the unwritable destination is a path
+  inside a regular file
 - [ ] T014 [US1] Write `TestCiGithubInit` in `tests/cli/check_test.go`, covering both
   `ci-github init` and `ci-github`, with golden files in
   `tests/cli/testdata/golden/ci_github/`
@@ -118,7 +121,8 @@ temporary change to a status, exit code or generated file makes it fail.
 - [ ] T019 [US2] Write `TestProduct` in `tests/cli/lookup_test.go`
 - [ ] T020 [US2] Write `TestProductDescribe` in `tests/cli/lookup_test.go`
 - [ ] T021 [US2] Write `TestProductExtended` in `tests/cli/lookup_test.go`, including the
-  `--all` with `--number` rejection
+  `--all` with `--number` rejection; use only products whose dates cannot change state over
+  time (`data-model.md` `Reference dataset` rules)
 - [ ] T022 [P] [US2] Write `TestExportDuckdb` in `tests/cli/export_test.go`, covering both
   `export` and `export duckdb`; compare tables, columns and rows ignoring order, excluding
   creation dates and durations
@@ -161,8 +165,9 @@ temporary change to a status, exit code or generated file makes it fail.
   (spec FR-003)
 - [ ] T032 Run `gofmt -l tests/` and `golangci-lint run ./tests/...`; fix findings
 - [ ] T033 Run the [quickstart.md](./quickstart.md) scenarios: 18 commands, under 60 s,
-  10 shuffled runs without network with identical results, configuration directory
-  unchanged. Report any scenario that cannot be run on this machine
+  10 shuffled runs without network with identical results, configuration directory,
+  `~/.duckdb` and working tree unchanged. Report any scenario that cannot be run on this
+  machine
 - [ ] T034 After the pull request is opened, confirm the three jobs pass, and that the
   `export sqlite` tests make no network access on macOS and Windows; if they do, find
   another method (plan.md, "Risks")

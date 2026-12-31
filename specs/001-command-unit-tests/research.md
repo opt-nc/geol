@@ -42,9 +42,10 @@
 
 ## 5. Determinism
 
-- **Decision**: Always pass `--date` to `check`. Seed cache files at test time (so they are
-  never older than 24 h). Compare databases by sorted queries, never by bytes. Exclude
-  creation dates and durations from exact comparisons.
+- **Decision**: Pass `--date` to `check`, except in the one case without it (spec FR-006),
+  which uses releases ended long ago or ending in 2999. Seed cache files at test time (so
+  they are never older than 24 h). Compare databases by sorted queries, never by bytes.
+  Exclude creation dates and durations from exact comparisons.
 - **Rationale**: FR-006. Export code iterates maps, so row order is not stable.
 
 ## 6. Output checking

@@ -30,6 +30,8 @@ Rules:
 
 - Dates are fixed and evaluated against an explicit `--date`, except in the case without
   `--date`, which uses releases ended long ago or ending in 2999.
+- `product extended` has no `--date` and compares dates with today: the products used by its
+  cases only have dates long past, dates in 2999 or no date.
 - Every product name referenced by a tag or category exists in the product list.
 - Route overrides can return 404, 500, invalid JSON, an empty result list or a connection
   error.

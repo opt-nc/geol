@@ -72,7 +72,7 @@ tests/cli/
     └── golden/       # expected machine-readable output
 
 .github/workflows/test.yml   # new: Linux, macOS, Windows matrix
-.gitattributes               # new: LF line endings for test data and templates
+.gitattributes               # new: LF line endings for test data
 .gitignore                   # add the DuckDB extension cache
 CONTRIBUTING.md              # how to run the tests
 ```

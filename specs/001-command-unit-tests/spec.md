@@ -89,7 +89,7 @@ A contributor verifies cache management and information commands.
 **Acceptance Scenarios**:
 
 1. **Given** no cache, **When** `cache status` is tested, **Then** the message reporting the
-   missing cache is verified.
+   missing cache and the creation of the cache are verified.
 2. **Given** an existing cache, **When** `cache refresh` and `cache clear` are tested,
    **Then** the update and the removal are verified.
 3. **Given** a known version, **When** `version` and `about` are tested, **Then** the
@@ -101,7 +101,8 @@ A contributor verifies cache management and information commands.
 - The cache is missing, stale (older than 24 hours) or corrupted: covered on `cache status`
   and `list products`.
 - Arguments are missing, or options are incompatible.
-- Extra arguments: rejected by `category`, `tag`, `product describe` and `check init`;
+- Extra arguments: rejected by `category`, `tag` and `product describe`;
+  `check init` reads them as `<id>@<version>` components and rejects malformed ones;
   silently ignored by `list products`, `list categories`, `list tags`, the three `cache`
   commands, `about`, `version`, the two `export` commands and `ci-github init`. Both
   behaviors are tested.
