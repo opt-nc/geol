@@ -17,7 +17,6 @@
 - Q: On which operating systems must the tests pass for every pull request? → A: Linux, macOS and Windows.
 - Q: Should the tests also cover what appears only in an interactive terminal? → A: No, test only the non-interactive output seen by scripts and pipelines.
 - Q: When a new test reveals an existing bug, what should happen to that test? → A: Skip it on the affected system, with a link to a bug report.
-- Q: When a new test reveals an existing bug, what should happen to that test? → A: Skip it on the affected system, with a link to a bug report.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -99,10 +98,18 @@ A contributor verifies cache management and information commands.
 ### Edge Cases
 
 - The data source is unreachable or returns an invalid response.
-- The cache is missing, empty or corrupted.
-- Arguments are missing or extra, or options are incompatible.
-- The destination of a generated file already exists or is not writable.
-- A result list is empty.
+- The cache is missing, stale (older than 24 hours) or corrupted: covered on `cache status`
+  and `list products`.
+- Arguments are missing, or options are incompatible.
+- Extra arguments: rejected by `category`, `tag`, `product describe` and `check init`;
+  silently ignored by `list products`, `list categories`, `list tags`, the three `cache`
+  commands, `about`, `version`, the two `export` commands and `ci-github init`. Both
+  behaviors are tested.
+- The destination of a generated file already exists or cannot be written, for `check init`,
+  `ci-github init`, `export duckdb` and `export sqlite`. "Cannot be written" is reproduced
+  by giving a path inside a regular file (e.g. `notes.txt/result.yaml`).
+- A result list is empty (`category`, `tag`, `list products`, `list categories`,
+  `list tags`).
 
 ## Requirements *(mandatory)*
 
@@ -113,23 +120,43 @@ A contributor verifies cache management and information commands.
   success or failure. Separate tests of internal functions are not required.
 - **FR-002**: Each command that can fail (invalid argument, missing data, unreachable
   source) MUST have at least one error test verifying the message and the failure.
-- **FR-003**: Each option that changes a command's result MUST be covered by at least one
-  test.
+  `about` and `version` have no failure case: for `version`, only the printed version number
+  is checked, not the latest-release message.
+- **FR-003**: Every command-specific flag MUST be covered by at least one test, and the
+  global `--log-level` flag by one test overall. Each group of mutually exclusive flags MUST
+  have one rejection test. Command aliases and the built-in `--help` and `--version` flags
+  are out of scope.
 - **FR-004**: Tests MUST run without network access, using reference data versioned in the
-  repository.
-- **FR-005**: Tests MUST NOT read or modify the contributor's cache or personal files.
+  repository. The only exception is a one-time setup download of build dependencies (Go
+  modules and the DuckDB SQLite extension), kept in a directory ignored by Git.
+- **FR-005**: Tests MUST NOT read or modify the contributor's cache or personal files: the
+  home directory (including `~/.duckdb`), the configuration directory holding the `geol`
+  cache, files in the directory where the tests are started (e.g. `.geol.yaml`), and
+  environment variables that change results. Commands run with a temporary home and working
+  directory and a neutral environment.
 - **FR-006**: Tests MUST give the same result regardless of execution order and current
-  date.
+  date. At least one `check` test MUST run without `--date`, using dates far enough in the
+  past and future for the statuses never to change, and checking statuses only.
 - **FR-007**: Contributors MUST be able to run all tests, or those of a single command, with
   one documented command.
 - **FR-008**: Tests MUST run automatically on every pull request on Linux, macOS and Windows,
-  and block merging when they fail on any of them.
+  and block merging when they fail on any of them. A repository maintainer MUST mark the
+  three test jobs as required in branch protection after their first successful run; the
+  feature is not complete until this is done.
 - **FR-009**: This work MUST NOT change the visible behavior of the commands. Defects found
   are reported and handled separately. A test that reveals an existing defect MUST be
-  skipped only on the affected systems, with a link to the bug report.
+  skipped only on the affected systems, with a link to the bug report. The test author
+  opens that report as a GitHub issue in `opt-nc/geol`, giving the command, the affected
+  system and reproduction steps; the skip message shows the issue link and the system.
 - **FR-010**: Tests MUST compare machine-readable output and generated files exactly with a
-  reference. For decorated terminal output, they MUST check key information only (names,
-  statuses, messages), not colors, spacing or borders.
+  reference. Database and Parquet files are compared by content (tables, columns and rows,
+  ignoring row order). Values that change on each run, such as creation dates and durations,
+  are excluded. For decorated terminal output, they MUST check key information only (names,
+  statuses, messages), not colors, spacing or borders. Each piece of information MUST be
+  checked in its place: a status on the same line as its component, counts with their
+  values, and error messages naming the offending value. Before comparing, tests MUST
+  neutralize differences between systems in line endings, path separators and the location
+  of the configuration directory; no other difference is tolerated.
 - **FR-011**: Tests MUST verify the non-interactive output of each command, as seen by
   scripts and pipelines. Displays shown only in an interactive terminal are out of scope.
 
@@ -138,9 +165,12 @@ A contributor verifies cache management and information commands.
 ### Measurable Outcomes
 
 - **SC-001**: 18 of 18 commands have tests, and all of them pass on Linux, macOS and Windows,
-  except those skipped with a linked bug report (FR-009).
-- **SC-002**: The whole test suite runs in under 60 seconds on a development machine,
-  excluding the first run.
+  except those skipped with a linked bug report (FR-009). Every command has at least one
+  success test that passes on all three systems: if its only success test is skipped, the
+  feature is not complete until the defect is fixed in a separate pull request.
+- **SC-002**: The whole test suite runs in under 60 seconds on a contributor's machine,
+  excluding compilation and the one-time setup download (FR-004). In CI the limit is
+  indicative only.
 - **SC-003**: 10 consecutive runs without network give 10 identical results.
 - **SC-004**: After a run, no personal file of the contributor has been created, modified or
   deleted.
@@ -155,3 +185,6 @@ A contributor verifies cache management and information commands.
 - Internal adjustments to make commands testable are allowed, with no behavior change
   (FR-009).
 - End-to-end tests against the real data source are out of scope.
+- Reference data is taken from real API responses, trimmed to a few products, with its
+  source and capture date recorded. Values such as dates may be edited for the scenarios.
+  It is updated when `geol` adapts to an API change.

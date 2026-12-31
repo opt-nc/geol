@@ -85,8 +85,9 @@ root command (`cmd.Execute`) as a user does.
 - **DuckDB SQLite extension** (FR-004): `export sqlite` needs a ~54 MB extension that
   DuckDB downloads itself. The harness installs it once into a gitignored directory; that
   first run needs network. Verified on Linux: once installed it loads and attaches without
-  download. That the command's unchanged `INSTALL` step makes no network call on an
-  offline machine is not yet verified.
+  download, and the command's unchanged `INSTALL` step makes no network connection. Not
+  verified on macOS or Windows; if either one accesses the network, find another method
+  before the feature is considered complete.
 - **Windows/macOS**: nothing was run there. CGO builds of the tests are expected to work on
   GitHub runners and must be confirmed by the first CI run.
 - **Existing defects**: handled per FR-009 (targeted skip with a bug link).

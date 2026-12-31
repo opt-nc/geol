@@ -15,7 +15,8 @@ One named subtest.
 
 ## Reference dataset (`testdata/api/`)
 
-Small, hand-written responses in the shape of the endoflife.date API.
+Small responses trimmed from real endoflife.date API responses, with their source URL and
+capture date recorded in `testdata/api/README.md`; values may be edited for scenarios.
 
 | Item | Must include |
 |------|--------------|
@@ -27,9 +28,11 @@ Small, hand-written responses in the shape of the endoflife.date API.
 
 Rules:
 
-- Dates are fixed and evaluated against an explicit `--date`.
+- Dates are fixed and evaluated against an explicit `--date`, except in the case without
+  `--date`, which uses releases ended long ago or ending in 2999.
 - Every product name referenced by a tag or category exists in the product list.
-- Route overrides can return 404, 500, invalid JSON or a connection error.
+- Route overrides can return 404, 500, invalid JSON, an empty result list or a connection
+  error.
 
 ## Cache states
 
